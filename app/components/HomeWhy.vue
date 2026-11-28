@@ -30,31 +30,31 @@ useMotion(root, ({ reduce }, el) => {
 </script>
 
 <template>
-  <section ref="root" data-scene="1" class="relative py-24 text-center md:py-40" aria-labelledby="why-h">
+  <section ref="root" data-scene="1" class="relative py-16 text-center sm:py-24 md:py-40" aria-labelledby="why-h">
     <SideLabel n="01" text="Why Artix" />
     <div class="wrap flex flex-col items-center">
       <h2 id="why-h" class="eyebrow">Why trade with Artix</h2>
-      <div class="my-8 h-20 w-px bg-line md:h-28"><div data-vline class="h-full w-full origin-top bg-gold" /></div>
+      <div class="my-6 h-14 w-px bg-line sm:my-8 sm:h-20 md:h-28"><div data-vline class="h-full w-full origin-top bg-gold" /></div>
       <p data-say class="display max-w-5xl text-[length:var(--text-h3)] leading-[1.12] md:text-[clamp(2rem,1rem+2.6vw,3.6rem)]">
         Join professional traders and access forex, shares and indices with a broker built on
         <em class="text-red-2">proven industry experience</em> and a passion for innovation.
       </p>
-      <p class="mt-10 max-w-2xl text-mute">
+      <p class="mt-7 max-w-2xl text-sm leading-relaxed text-mute sm:mt-10 sm:text-base">
         At Artix, we created a trading environment for real-world performance. Whether you are new to the markets or you scale advanced strategies, the nTrader platform gives you speed, reliability and precision.
       </p>
-      <a href="/about-us/" class="group mt-6 inline-flex min-h-11 items-center gap-2 text-gold-2">
+      <NuxtLink to="/about-us/" class="group mt-5 inline-flex min-h-11 items-center gap-2 px-3 text-gold-2 sm:mt-6">
         About Artix Global
-        <PhArrowUpRight :size="16" class="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-      </a>
+        <PhArrowUpRight :size="16" class="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+      </NuxtLink>
     </div>
 
-    <ul class="wrap mt-20 grid max-w-6xl gap-14 md:mt-28 md:grid-cols-3 md:gap-8">
+    <ul class="wrap mt-14 grid max-w-6xl gap-10 sm:mt-20 sm:gap-12 md:mt-28 md:grid-cols-3 md:gap-8">
       <li v-for="(p, i) in PILLARS" :key="p.t" data-p class="flex flex-col items-center">
         <span data-in class="num font-mono text-xs text-dim">0{{ i + 1 }}</span>
-        <div data-rule class="mt-4 h-px w-full max-w-[14rem] bg-line-strong" />
-        <span data-in class="mt-8 grid size-14 place-items-center rounded-full border border-line-strong text-gold"><component :is="p.icon" :size="24" /></span>
-        <h3 data-in class="display mt-6 text-4xl">{{ p.t }}</h3>
-        <p data-in class="mt-3 max-w-xs text-mute">{{ p.d }}</p>
+        <div data-rule class="mt-3 h-px w-full max-w-[14rem] bg-line-strong sm:mt-4" />
+        <span data-in class="mt-6 grid size-14 place-items-center rounded-full border border-line-strong text-gold sm:mt-8"><component :is="p.icon" :size="24" aria-hidden="true" /></span>
+        <h3 data-in class="display mt-5 text-3xl sm:mt-6 sm:text-4xl">{{ p.t }}</h3>
+        <p data-in class="mt-2.5 max-w-xs text-sm leading-relaxed text-mute sm:mt-3 sm:text-base">{{ p.d }}</p>
       </li>
     </ul>
   </section>

@@ -40,7 +40,7 @@ useMotion(root, ({ reduce, fine }, el) => {
 </script>
 
 <template>
-  <section id="platform" ref="root" data-scene="4" class="relative isolate overflow-hidden py-24 md:py-36" aria-labelledby="pf-h">
+  <section id="platform" ref="root" data-scene="4" class="relative isolate overflow-hidden py-16 sm:py-24 md:py-36" aria-labelledby="pf-h">
     <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
       <div class="grid-lines absolute inset-0" />
       <div data-ghost class="absolute inset-x-0 top-[42%] grid justify-items-center">
@@ -51,33 +51,35 @@ useMotion(root, ({ reduce, fine }, el) => {
 
     <div class="wrap flex flex-col items-center text-center">
       <p data-up class="eyebrow flex items-center gap-3">
-        <span class="size-1.5 rounded-full bg-gold" />nTrader<span class="size-1.5 rounded-full bg-gold" />
+        <span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />nTrader<span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
       </p>
       <h2 id="pf-h" data-up class="display mt-4 max-w-[16ch] text-[length:var(--text-h2)]">Built for precision, speed and <em class="text-red-2">simplicity</em></h2>
-      <p data-up class="mt-6 max-w-2xl text-mute">Trade on nTrader. Get it on your device.</p>
+      <p data-up class="mt-4 max-w-2xl text-sm text-mute sm:mt-6 sm:text-base">Trade on nTrader. Get it on your device.</p>
     </div>
 
-    <div class="wrap mt-8 md:mt-10">
-      <div class="p-card relative isolate w-full overflow-hidden rounded-[2rem] border border-line bg-ink p-5 text-fg sm:p-8 lg:p-12">
+    <div class="wrap mt-7 md:mt-10">
+      <div class="p-card relative isolate w-full overflow-hidden rounded-[1.5rem] border border-line bg-ink p-4 text-fg sm:rounded-[2rem] sm:p-8 lg:p-12">
         <ClientOnly><PlatformField /></ClientOnly>
         <span class="p-shade pointer-events-none absolute inset-0 -z-[5]" aria-hidden="true" />
 
-        <div class="flex flex-col items-center gap-5 text-center lg:flex-row lg:text-left">
-          <BrandNtrader :size="72" class="block shrink-0" aria-hidden="true" />
+        <div class="flex flex-col items-center gap-4 text-center sm:gap-5 lg:flex-row lg:text-left">
+          <BrandNtrader :size="64" class="block shrink-0 sm:size-[72px]" aria-hidden="true" />
           <div>
-            <p class="display text-4xl md:text-5xl">{{ NTRADER.label }}</p>
+            <p class="display text-3xl sm:text-4xl md:text-5xl">{{ NTRADER.label }}</p>
             <p class="mt-2 max-w-md text-sm leading-relaxed text-fg/80 md:text-base">{{ NTRADER.desc }}</p>
           </div>
         </div>
 
-        <div class="my-8 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent lg:my-10" />
+        <div class="my-6 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent sm:my-8 lg:my-10" />
 
         <ul class="grid w-full gap-2.5 sm:grid-cols-3 sm:gap-3">
           <li v-for="(o, i) in NTRADER.opts" :key="o.id" class="p-opt min-w-0">
-            <a
-              :href="o.href"
-              v-bind="local(o.href) ? {} : { target: '_blank', rel: 'noopener noreferrer' }"
-              class="dl relative isolate flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-line-strong bg-ink/80 p-4 text-left sm:min-h-[14rem] sm:flex-col sm:items-start sm:justify-between sm:p-6"
+            <NuxtLink
+              :to="o.href"
+              :external="!local(o.href)"
+              :target="local(o.href) ? undefined : '_blank'"
+              :rel="local(o.href) ? undefined : 'noopener noreferrer'"
+              class="dl relative isolate flex h-full items-center gap-3.5 overflow-hidden rounded-2xl border border-line-strong bg-ink/85 p-3.5 text-left sm:min-h-[14rem] sm:flex-col sm:items-start sm:justify-between sm:gap-4 sm:p-6"
               :data-live="live === i || undefined"
               :aria-label="label(o)"
             >
@@ -89,13 +91,13 @@ useMotion(root, ({ reduce, fine }, el) => {
               </span>
               <span class="min-w-0 flex-1 sm:flex-none">
                 <span class="block font-mono text-[0.65rem] tracking-[0.16em] text-fg/60 uppercase max-sm:hidden">Open</span>
-                <span class="block font-semibold sm:mt-1 sm:font-[family-name:var(--font-display)] sm:text-3xl sm:font-normal sm:leading-none sm:tracking-[-0.02em]">{{ o.label }}</span>
-                <span class="mt-0.5 block truncate text-xs text-fg/75 sm:text-sm">{{ o.title }}</span>
+                <span class="block text-base font-semibold sm:mt-1 sm:font-[family-name:var(--font-display)] sm:text-3xl sm:font-normal sm:leading-none sm:tracking-[-0.02em]">{{ o.label }}</span>
+                <span class="mt-0.5 block line-clamp-2 text-xs text-fg/75 sm:truncate sm:text-sm">{{ o.title }}</span>
               </span>
-              <span class="dl-arrow grid size-10 shrink-0 place-items-center rounded-full border border-line-strong text-fg/80 sm:absolute sm:right-5 sm:top-5" aria-hidden="true">
+              <span class="dl-arrow grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-fg/80 sm:absolute sm:right-5 sm:top-5 sm:size-10" aria-hidden="true">
                 <PhArrowUpRight :size="16" weight="bold" />
               </span>
-            </a>
+            </NuxtLink>
           </li>
         </ul>
       </div>

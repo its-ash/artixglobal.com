@@ -4,6 +4,7 @@ import gsap from 'gsap'
 const dot = ref<HTMLElement | null>(null)
 const ring = ref<HTMLElement | null>(null)
 const on = ref(false)
+const shown = ref(false)
 let off = () => {}
 
 onMounted(() => {
@@ -23,9 +24,9 @@ onMounted(() => {
       const grab = !!t?.closest('.moon canvas')
       r.classList.toggle('hot', hot)
       r.classList.toggle('grab', grab)
-      document.documentElement.classList.add('has-cursor')
+      shown.value = true
     }
-    const leave = () => document.documentElement.classList.remove('has-cursor')
+    const leave = () => { shown.value = false }
     addEventListener('pointermove', move, { passive: true })
     document.addEventListener('pointerleave', leave)
     off = () => {
@@ -39,7 +40,7 @@ onBeforeUnmount(() => off())
 </script>
 
 <template>
-  <div v-if="on" class="cursor pointer-events-none fixed left-0 top-0 z-[95]" aria-hidden="true">
+  <div v-if="on" class="cursor pointer-events-none fixed left-0 top-0 z-[95]" :class="{ shown }" aria-hidden="true">
     <div ref="ring" class="ring-el absolute -left-5 -top-5 grid size-10 place-items-center rounded-full border border-gold/60">
       <span class="lbl font-mono text-[0.55rem] tracking-widest text-on-gold uppercase">Drag</span>
     </div>
@@ -49,7 +50,7 @@ onBeforeUnmount(() => off())
 
 <style scoped>
 .cursor { opacity: 0; transition: opacity 200ms; }
-:global(.has-cursor) .cursor { opacity: 1; }
+.cursor.shown { opacity: 1; }
 .ring-el { transition: scale 300ms var(--ease-out-expo), background-color 200ms, border-color 200ms; }
 .ring-el.hot { scale: 1.6; background: color-mix(in oklab, var(--color-gold) 10%, transparent); border-color: transparent; }
 .ring-el.grab { scale: 1.8; background: var(--color-gold); border-color: transparent; }

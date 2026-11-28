@@ -40,39 +40,39 @@ watch(intro, v => v && enter?.play())
 </script>
 
 <template>
-  <section ref="root" data-scene="0" class="hero relative isolate flex min-h-[100svh] flex-col items-center overflow-hidden pt-16 text-center md:pt-[4.5rem]" aria-labelledby="hero-h">
+  <section ref="root" data-scene="0" class="hero relative isolate flex min-h-[100svh] min-h-[100dvh] flex-col items-center overflow-hidden pt-[calc(4rem+env(safe-area-inset-top,0px))] text-center md:pt-[calc(4.5rem+env(safe-area-inset-top,0px))]" aria-labelledby="hero-h">
     <div class="pointer-events-none absolute inset-0 -z-10">
       <div class="glow absolute left-1/2 top-[30%] size-[90vmax] -translate-x-1/2 rounded-full" />
       <div class="grid-bg absolute inset-0" />
     </div>
 
-    <div data-g class="absolute inset-x-0 top-[50%] -z-[5] mx-auto h-[70svh] md:top-[28%] md:h-[100svh]">
+    <div data-g class="absolute inset-x-0 top-[52%] -z-[5] mx-auto h-[66svh] md:top-[28%] md:h-[100svh]">
       <HeroSaturn />
     </div>
 
     <p data-v class="vtext pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 lg:block xl:left-8" aria-hidden="true">Forex · Metals · Commodities · Stocks · Indices · Crypto</p>
     <p data-v class="vtext right pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 lg:block xl:right-8" aria-hidden="true">Scroll to explore</p>
 
-    <div data-copy class="wrap pointer-events-none relative flex flex-1 flex-col items-center pt-[9svh] md:pt-[12svh] [&_a]:pointer-events-auto">
-      <p data-k class="eyebrow flex items-center gap-3">
-        <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-up/70 motion-reduce:hidden" /><span class="relative size-2 rounded-full bg-up" /></span>
+    <div data-copy class="wrap pointer-events-none relative flex flex-1 flex-col items-center pt-[5svh] sm:pt-[8svh] md:pt-[12svh] [&_a]:pointer-events-auto">
+      <p data-k class="eyebrow flex items-center gap-2.5 text-[0.7rem] sm:text-xs">
+        <span class="size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
         Forex and CFD broker on nTrader
       </p>
-      <p data-brand class="brand mt-6 text-[clamp(2rem,1.1rem+3.4vw,4.25rem)]">Artix Global</p>
-      <h1 id="hero-h" data-h class="display mt-5 max-w-[14ch] text-[length:var(--text-hero)]">
+      <p data-brand class="brand mt-4 text-[clamp(1.75rem,1rem+3.4vw,4.25rem)] sm:mt-6">Artix Global</p>
+      <h1 id="hero-h" data-h class="display mt-4 max-w-[14ch] text-[length:var(--text-hero)] sm:mt-5">
         Built for the <em class="text-red-2">best execution</em>
       </h1>
-      <div data-line class="mt-7 h-px w-40 bg-gradient-to-r from-transparent via-red to-transparent" />
-      <div data-r class="mt-8 grid w-full max-w-sm grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:max-w-none sm:justify-center sm:gap-3">
-        <a v-magnetic :href="SIGNUP" class="btn btn-gold !px-4 sm:min-h-14 sm:!px-8 sm:text-base">Start Trading <PhArrowRight :size="18" class="hidden sm:block" /></a>
-        <a :href="SIGNUP" class="btn btn-ghost !px-4 backdrop-blur-sm sm:min-h-14 sm:!px-8 sm:text-base">Try Demo Account</a>
+      <div data-line class="mt-5 h-px w-36 bg-gradient-to-r from-transparent via-red to-transparent sm:mt-7 sm:w-40" />
+      <div data-r class="mt-6 flex w-full max-w-xs flex-col gap-2.5 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:justify-center sm:gap-3">
+        <a v-magnetic :href="SIGNUP" class="btn btn-gold btn-lg w-full sm:w-auto">Start Trading <PhArrowRight :size="18" aria-hidden="true" /></a>
+        <a :href="SIGNUP" class="btn btn-ghost btn-lg w-full backdrop-blur-sm sm:w-auto">Try Demo Account</a>
       </div>
     </div>
 
-    <dl data-r class="relative mb-8 mt-10 grid w-[min(100%-2.25rem,36rem)] grid-cols-3 divide-x divide-line rounded-full border border-line bg-ink/70 py-3 backdrop-blur-md md:mb-12">
-      <div v-for="f in FACTS" :key="f.l" class="px-2">
-        <dt class="text-[0.68rem] leading-tight text-dim md:text-xs">{{ f.l }}</dt>
-        <dd class="num mt-1 text-lg text-fg md:text-xl">{{ f.v }} <span v-if="f.u" class="text-xs text-mute">{{ f.u }}</span></dd>
+    <dl data-r class="relative mb-6 mt-8 grid w-[min(100%-2rem,36rem)] grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-ink/75 py-3 backdrop-blur-md sm:mb-8 sm:mt-10 sm:rounded-full md:mb-12">
+      <div v-for="f in FACTS" :key="f.l" class="px-2 sm:px-3">
+        <dt class="text-[0.65rem] leading-tight text-dim sm:text-xs">{{ f.l }}</dt>
+        <dd class="num mt-1 text-base font-medium text-fg sm:text-lg md:text-xl">{{ f.v }} <span v-if="f.u" class="text-[0.7rem] font-normal text-mute sm:text-xs">{{ f.u }}</span></dd>
       </div>
     </dl>
   </section>

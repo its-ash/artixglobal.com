@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { PhCoins, PhCurrencyDollar, PhDrop, PhBuildings, PhChartLineUp, PhCurrencyBtc, PhArrowUpRight } from '@phosphor-icons/vue'
+import { PhCoins, PhCurrencyDollar, PhDrop, PhBuildings, PhChartLineUp, PhCurrencyBtc, PhArrowUpRight, PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
 
 const ICONS = { metals: PhCoins, forex: PhCurrencyDollar, commodities: PhDrop, stocks: PhBuildings, indices: PhChartLineUp, crypto: PhCurrencyBtc } as const
 
@@ -9,7 +9,9 @@ const root = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 const { $lenis } = useNuxtApp()
 const seen = ref<Set<number>>(new Set())
+const active = ref(0)
 let io: IntersectionObserver | null = null
+let jumpTo = (_idx: number) => {}
 
 onMounted(() => {
   if (!track.value) return
@@ -24,29 +26,53 @@ onMounted(() => {
 onBeforeUnmount(() => io?.disconnect())
 
 useMotion(root, ({ reduce }, el) => {
-  if (reduce) return
   const t = track.value!
+  if (reduce) {
+    const syncBar = (idx: number) => el.style.setProperty('--p', (MARKETS.length > 1 ? idx / (MARKETS.length - 1) : 1).toFixed(3))
+    syncBar(active.value)
+    jumpTo = (idx: number) => {
+      const clamped = Math.max(0, Math.min(MARKETS.length - 1, idx))
+      active.value = clamped
+      syncBar(clamped)
+      t.querySelector<HTMLElement>(`[data-i="${clamped}"]`)?.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' })
+    }
+    return () => { jumpTo = () => {} }
+  }
   const dist = () => t.scrollWidth - t.clientWidth
+  const factor = () => (innerWidth < 768 ? 0.85 : 1.1)
   const tw = gsap.to(t, {
     x: () => -dist(), ease: 'none',
-    scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${dist() * 1.1}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: s => el.style.setProperty('--p', s.progress.toFixed(3)) }
+    scrollTrigger: {
+      trigger: el, start: 'top top', end: () => `+=${dist() * factor()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
+      onUpdate: (s) => {
+        el.style.setProperty('--p', s.progress.toFixed(3))
+        active.value = Math.min(MARKETS.length - 1, Math.round(s.progress * (MARKETS.length - 1)))
+      }
+    }
   })
   t.querySelectorAll<HTMLElement>('[data-i]').forEach((c) => {
     gsap.timeline({ scrollTrigger: { trigger: c, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } })
-      .fromTo(c, { scale: 0.86, opacity: 0.4 }, { scale: 1, opacity: 1, ease: 'power1.out' })
-      .to(c, { scale: 0.86, opacity: 0.4, ease: 'power1.in' })
+      .fromTo(c, { scale: 0.88, opacity: 0.45 }, { scale: 1, opacity: 1, ease: 'power1.out' })
+      .to(c, { scale: 0.88, opacity: 0.45, ease: 'power1.in' })
       .fromTo(c.querySelector('[data-icon]'), { rotate: -90 }, { rotate: 90, ease: 'none', duration: 2 }, 0)
   })
   gsap.from(el.querySelectorAll('[data-head] > *'), { y: 30, autoAlpha: 0, stagger: 0.08, duration: 1, scrollTrigger: { trigger: el, start: 'top 75%', once: true } })
 
   const st = tw.scrollTrigger!
   const inside = () => scrollY >= st.start - 2 && scrollY <= st.end + 2
-  const move = (dy: number, glide = false) => {
-    const y = Math.max(0, Math.min(ScrollTrigger.maxScroll(window), scrollY + dy))
-    if ($lenis) $lenis.scrollTo(y, glide ? { duration: 0.9 } : { immediate: true })
-    else scrollTo(0, y)
+  const scrollToY = (y: number, glide = false) => {
+    const clamped = Math.max(0, Math.min(ScrollTrigger.maxScroll(window), y))
+    if ($lenis) $lenis.scrollTo(clamped, glide ? { duration: 0.7 } : { immediate: true })
+    else scrollTo({ top: clamped, behavior: glide ? 'smooth' : 'auto' })
   }
+  const move = (dy: number, glide = false) => scrollToY(scrollY + dy, glide)
+
+  jumpTo = (idx: number) => {
+    const clamped = Math.max(0, Math.min(MARKETS.length - 1, idx))
+    const p = MARKETS.length > 1 ? clamped / (MARKETS.length - 1) : 0
+    scrollToY(st.start + (st.end - st.start) * p, true)
+  }
+
   const wheel = (e: WheelEvent) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !inside()) return
     e.preventDefault()
@@ -60,6 +86,7 @@ useMotion(root, ({ reduce }, el) => {
   let vx = 0
   let axis = ''
   const start = (e: TouchEvent) => {
+    if (e.touches.length !== 1) { axis = ''; return }
     const p = e.touches[0]!
     sx = lx = p.clientX
     sy = p.clientY
@@ -68,6 +95,7 @@ useMotion(root, ({ reduce }, el) => {
     axis = ''
   }
   const drag = (e: TouchEvent) => {
+    if (e.touches.length !== 1) return
     const p = e.touches[0]!
     if (!axis) {
       const dx = Math.abs(p.clientX - sx)
@@ -82,10 +110,10 @@ useMotion(root, ({ reduce }, el) => {
     vx = d / Math.max(1, now - lt)
     lx = p.clientX
     lt = now
-    move(d * 1.6)
+    move(d * 1.5)
   }
   const end = () => {
-    if (axis === 'x' && Math.abs(vx) > 0.2) move(vx * 420, true)
+    if (axis === 'x' && Math.abs(vx) > 0.2) move(vx * 360, true)
     axis = ''
   }
   el.addEventListener('wheel', wheel, { passive: false })
@@ -94,6 +122,7 @@ useMotion(root, ({ reduce }, el) => {
   t.addEventListener('touchend', end, { passive: true })
   t.addEventListener('touchcancel', end, { passive: true })
   return () => {
+    jumpTo = () => {}
     el.removeEventListener('wheel', wheel)
     t.removeEventListener('touchstart', start)
     t.removeEventListener('touchmove', drag)
@@ -104,33 +133,33 @@ useMotion(root, ({ reduce }, el) => {
 </script>
 
 <template>
-  <section ref="root" data-scene="2" data-spin="1" class="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-16 text-center motion-safe:h-[100svh] motion-safe:py-0" aria-labelledby="mk-h">
+  <section ref="root" data-scene="2" data-spin="1" class="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-14 text-center motion-safe:h-[100svh] motion-safe:h-[100dvh] motion-safe:py-4" aria-labelledby="mk-h">
     <SideLabel n="02" text="Markets" />
     <SideLabel text="Scroll or swipe" side="end" />
     <div data-head class="wrap flex flex-col items-center">
       <p class="eyebrow">Global markets access</p>
-      <h2 id="mk-h" class="display mt-4 max-w-[16ch] text-[clamp(2.1rem,1.4rem+3vw,4.5rem)]">Join a platform of <em class="text-red-2">elite traders</em></h2>
-      <p class="mt-4 hidden max-w-xl text-mute sm:block">Trading is the art and science of buying and selling financial instruments such as stocks, currencies, commodities and crypto.</p>
+      <h2 id="mk-h" class="display mt-3 max-w-[16ch] text-[clamp(2rem,1.35rem+3vw,4.5rem)] sm:mt-4">Join a platform of <em class="text-red-2">elite traders</em></h2>
+      <p class="mt-3 hidden max-w-xl text-mute sm:mt-4 sm:block">Trading is the art and science of buying and selling financial instruments such as stocks, currencies, commodities and crypto.</p>
     </div>
 
-    <div class="mt-8 text-left lg:mt-12">
+    <div class="mt-5 text-left sm:mt-8 lg:mt-10">
       <ul
         ref="track"
-        class="track flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc(50vw-min(39vw,12rem))] pb-2 lg:gap-6 lg:px-[calc(50vw-13.5rem)] motion-safe:snap-none motion-safe:overflow-visible motion-safe:touch-pan-y"
+        class="track flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-[calc(50vw-min(41vw,12rem))] pb-2 sm:gap-4 lg:gap-6 lg:px-[calc(50vw-13.5rem)] motion-safe:snap-none motion-safe:overflow-visible motion-safe:touch-pan-y"
         aria-label="Markets"
       >
-        <li v-for="(m, i) in MARKETS" :key="m.key" :data-i="i" class="w-[78vw] max-w-[24rem] shrink-0 snap-center lg:w-[27rem] lg:max-w-none">
-          <a v-spot v-tilt="4" :href="m.href" class="card spot group flex h-[min(27rem,58svh)] flex-col p-6 transition-colors duration-300 hover:border-line-strong lg:h-[min(31rem,56svh)] lg:p-8" :class="{ on: seen.has(i) }">
+        <li v-for="(m, i) in MARKETS" :key="m.key" :data-i="i" class="w-[82vw] max-w-[24rem] shrink-0 snap-center lg:w-[27rem] lg:max-w-none">
+          <NuxtLink v-spot v-tilt="4" :to="m.href" class="card spot group flex h-[min(24.5rem,52dvh)] flex-col p-5 transition-colors duration-300 hover:border-line-strong active:scale-[0.99] sm:h-[min(27rem,56svh)] sm:p-6 lg:h-[min(31rem,56svh)] lg:p-8" :class="{ on: seen.has(i) }">
             <div class="halo pointer-events-none absolute -right-24 -top-24 size-72 rounded-full" />
             <div class="relative flex items-start justify-between">
               <span class="num font-mono text-xs text-dim">0{{ i + 1 }} / 0{{ MARKETS.length }}</span>
-              <span data-icon class="grid size-12 place-items-center rounded-full border border-line-strong text-gold">
-                <component :is="ICONS[m.key as keyof typeof ICONS]" :size="22" />
+              <span data-icon class="grid size-11 place-items-center rounded-full border border-line-strong text-gold sm:size-12">
+                <component :is="ICONS[m.key as keyof typeof ICONS]" :size="20" aria-hidden="true" />
               </span>
             </div>
-            <h3 class="display relative mt-8 text-[2.6rem] lg:text-5xl">{{ m.name }}</h3>
-            <p class="relative mt-3 text-[0.95rem] text-mute">{{ m.desc }}</p>
-            <svg viewBox="0 0 280 64" class="spark relative mt-auto h-16 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+            <h3 class="display relative mt-5 text-[2.25rem] sm:mt-7 sm:text-[2.6rem] lg:text-5xl">{{ m.name }}</h3>
+            <p class="relative mt-2 text-sm leading-relaxed text-mute sm:mt-3 sm:text-[0.95rem]">{{ m.desc }}</p>
+            <svg viewBox="0 0 280 64" class="spark relative mt-auto h-12 w-full overflow-visible sm:h-16" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient :id="`sg-${m.key}`" x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0" stop-color="var(--color-gold)" stop-opacity=".25" />
@@ -140,26 +169,48 @@ useMotion(root, ({ reduce }, el) => {
               <path class="area" :d="`${sparkPath(m.seed, 280, 64)} L280 64 L0 64 Z`" :fill="`url(#sg-${m.key})`" />
               <path class="line" :d="sparkPath(m.seed, 280, 64)" pathLength="1" fill="none" stroke="var(--color-gold)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
             </svg>
-            <div class="relative mt-5 flex items-end justify-between border-t border-line pt-5">
+            <div class="relative mt-4 flex items-end justify-between gap-2 border-t border-line pt-4 sm:mt-5 sm:pt-5">
               <div>
-                <p class="num display text-4xl text-gold-2">{{ m.stat }}</p>
-                <p class="mt-1 text-xs text-dim">{{ m.statLabel }}</p>
+                <p class="num display text-3xl text-gold-2 sm:text-4xl">{{ m.stat }}</p>
+                <p class="mt-0.5 text-xs text-dim sm:mt-1">{{ m.statLabel }}</p>
               </div>
-              <div class="flex flex-wrap justify-end gap-1.5">
-                <span v-for="s in m.symbols.slice(0, 2)" :key="s" class="rounded-full border border-line px-2.5 py-1 font-mono text-[0.68rem] text-mute">{{ s }}</span>
+              <div class="flex items-center gap-1.5">
+                <span v-for="s in m.symbols.slice(0, 2)" :key="s" class="hidden rounded-full border border-line px-2.5 py-1 font-mono text-[0.68rem] text-mute sm:inline-block">{{ s }}</span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-gold transition-colors duration-200 group-hover:border-gold group-hover:bg-gold group-hover:text-on-gold lg:size-10" aria-hidden="true">
+                  <PhArrowUpRight :size="16" weight="bold" />
+                </span>
               </div>
             </div>
-            <PhArrowUpRight :size="18" class="absolute bottom-6 right-6 text-gold opacity-0 transition duration-300 group-hover:opacity-100 lg:bottom-8 lg:right-8" aria-hidden="true" />
-          </a>
+          </NuxtLink>
         </li>
         <li class="w-px shrink-0" aria-hidden="true" />
       </ul>
     </div>
 
-    <div class="mx-auto mt-8 flex w-[min(20rem,70vw)] items-center gap-4 font-mono text-xs text-dim motion-reduce:hidden">
-      <span class="num">01</span>
-      <div class="h-px flex-1 bg-line"><div class="bar h-full origin-center bg-gold" /></div>
-      <span class="num">0{{ MARKETS.length }}</span>
+    <div class="wrap mt-5 flex items-center justify-center gap-3 sm:mt-7">
+      <button
+        type="button"
+        class="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong bg-ink-2/80 text-fg transition-colors hover:border-gold hover:text-gold-2 disabled:opacity-35"
+        :disabled="active <= 0"
+        aria-label="Previous market"
+        @click="jumpTo(active - 1)"
+      >
+        <PhCaretLeft :size="18" weight="bold" aria-hidden="true" />
+      </button>
+      <div class="flex w-[min(14rem,48vw)] items-center gap-3 font-mono text-xs text-dim">
+        <span class="num text-fg">0{{ active + 1 }}</span>
+        <div class="h-px flex-1 bg-line"><div class="bar h-full origin-left bg-gold" /></div>
+        <span class="num">0{{ MARKETS.length }}</span>
+      </div>
+      <button
+        type="button"
+        class="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong bg-ink-2/80 text-fg transition-colors hover:border-gold hover:text-gold-2 disabled:opacity-35"
+        :disabled="active >= MARKETS.length - 1"
+        aria-label="Next market"
+        @click="jumpTo(active + 1)"
+      >
+        <PhCaretRight :size="18" weight="bold" aria-hidden="true" />
+      </button>
     </div>
   </section>
 </template>

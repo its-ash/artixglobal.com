@@ -43,7 +43,7 @@ useMotion(root, ({ reduce }, el) => {
       <a href="#latest" class="btn btn-ghost">Read the latest <PhArrowDown :size="16" /></a>
     </PageHero>
 
-    <section v-if="latest" id="latest" data-scene="1" class="relative scroll-mt-24 pb-20 md:pb-28" aria-labelledby="latest-h">
+    <section v-if="latest" id="latest" data-scene="1" class="relative scroll-mt-24 pb-16 sm:pb-20 md:pb-28" aria-labelledby="latest-h">
       <SideLabel n="01" text="Latest" />
       <div class="wrap">
         <div data-head class="flex flex-col items-center text-center">
@@ -51,35 +51,40 @@ useMotion(root, ({ reduce }, el) => {
           <p data-in class="eyebrow mt-4">Featured</p>
           <h2 id="latest-h" data-in class="display mt-3 text-[length:var(--text-h3)]">Latest <em class="text-red-2">article</em></h2>
         </div>
-        <div data-feat class="mx-auto mt-10 max-w-6xl">
+        <div data-feat class="mx-auto mt-8 max-w-6xl sm:mt-10">
           <BlogCard :post="latest" featured />
         </div>
       </div>
     </section>
 
-    <section id="archive" data-scene="2" class="relative pb-24 md:pb-32" aria-labelledby="archive-h">
+    <section id="archive" data-scene="2" class="relative pb-16 sm:pb-24 md:pb-32" aria-labelledby="archive-h">
       <SideLabel n="02" text="Archive" side="end" />
       <div class="wrap">
         <div data-head class="flex flex-col items-center text-center">
           <span data-in class="h-10 w-px bg-gradient-to-b from-transparent to-gold" />
           <p data-in class="eyebrow mt-4">Archive</p>
           <h2 id="archive-h" data-in class="display mt-3 text-[length:var(--text-h2)]">All <em class="text-red-2">articles</em></h2>
-          <div data-in role="group" aria-label="Filter by category" class="mt-8 flex max-w-4xl flex-wrap justify-center gap-2">
+          <div
+            data-in
+            role="group"
+            aria-label="Filter by category"
+            class="no-scrollbar mt-7 flex w-full max-w-4xl flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-line bg-ink-2/70 p-1.5 sm:mt-8 md:w-auto md:flex-wrap md:justify-center md:rounded-full"
+          >
             <button
               v-for="c in cats"
               :key="c.id"
               type="button"
               :aria-pressed="cat === c.id"
-              class="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors duration-200"
-              :class="cat === c.id ? 'border-gold bg-gold text-on-gold' : 'border-line-strong text-mute hover:border-gold hover:text-gold-2'"
+              class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors duration-200 md:rounded-full"
+              :class="cat === c.id ? 'bg-gold text-on-gold' : 'text-mute hover:bg-ink-3 hover:text-fg'"
               @click="cat = c.id"
             >
-              {{ c.label }}<span class="num font-mono text-xs" :class="cat === c.id ? 'text-on-gold/70' : 'text-dim'">{{ c.n }}</span>
+              {{ c.label }}<span class="num font-mono text-xs" :class="cat === c.id ? 'text-on-gold/75' : 'text-dim'">{{ c.n }}</span>
             </button>
           </div>
         </div>
         <p class="sr-only" aria-live="polite">{{ list.length }} articles shown</p>
-        <ul ref="grid" class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul ref="grid" class="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="p in list" :key="p.slug" data-card>
             <BlogCard :post="p" />
           </li>

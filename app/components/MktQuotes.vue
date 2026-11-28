@@ -24,20 +24,20 @@ useMotion(root, ({ reduce }, el) => {
           <span class="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.68rem] tracking-[0.14em] text-dim uppercase">Indicative</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[22rem] text-left">
+          <table class="w-full text-left">
             <caption class="sr-only">Indicative {{ name }} prices for display only. These are not live quotes.</caption>
             <thead>
-              <tr class="font-mono text-[0.68rem] tracking-[0.14em] text-dim uppercase">
-                <th scope="col" class="px-5 py-3 font-normal md:px-6">Instrument</th>
-                <th scope="col" class="px-5 py-3 text-right font-normal md:px-6">Price</th>
-                <th scope="col" class="px-5 py-3 text-right font-normal md:px-6">Change</th>
+              <tr class="font-mono text-[0.66rem] tracking-[0.14em] text-dim uppercase sm:text-[0.68rem]">
+                <th scope="col" class="px-4 py-3 font-normal sm:px-5 md:px-6">Instrument</th>
+                <th scope="col" class="px-3 py-3 text-right font-normal sm:px-5 md:px-6">Price</th>
+                <th scope="col" class="px-4 py-3 text-right font-normal sm:px-5 md:px-6">Change</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="q in rows" :key="q.sym" data-row class="border-t border-line">
-                <th scope="row" class="px-5 py-4 font-mono text-sm font-normal text-fg md:px-6">{{ q.sym }}</th>
-                <td class="num px-5 py-4 text-right transition-colors duration-500 md:px-6" :class="q.dir > 0 ? 'text-up' : q.dir < 0 ? 'text-down' : 'text-fg'">{{ fmt(q) }}</td>
-                <td class="num px-5 py-4 text-right text-sm md:px-6" :class="q.chg >= 0 ? 'text-up' : 'text-down'">
+                <th scope="row" class="px-4 py-3.5 font-mono text-xs font-normal text-fg sm:px-5 sm:py-4 sm:text-sm md:px-6">{{ q.sym }}</th>
+                <td class="num px-3 py-3.5 text-right text-sm transition-colors duration-500 sm:px-5 sm:py-4 sm:text-base md:px-6" :class="q.dir > 0 ? 'text-up' : q.dir < 0 ? 'text-down' : 'text-fg'">{{ fmt(q) }}</td>
+                <td class="num px-4 py-3.5 text-right text-xs sm:px-5 sm:py-4 sm:text-sm md:px-6" :class="q.chg >= 0 ? 'text-up' : 'text-down'">
                   <span class="inline-flex items-center gap-1">
                     <component :is="q.chg >= 0 ? PhCaretUp : PhCaretDown" :size="11" weight="fill" aria-hidden="true" />
                     <span class="sr-only">{{ q.chg >= 0 ? 'Up' : 'Down' }}</span>{{ Math.abs(q.chg).toFixed(2) }}%
@@ -47,7 +47,7 @@ useMotion(root, ({ reduce }, el) => {
             </tbody>
           </table>
         </div>
-        <p class="border-t border-line px-5 py-3 text-xs text-dim md:px-6">Indicative prices for display only. Not live quotes.</p>
+        <p class="border-t border-line px-4 py-3 text-xs text-dim sm:px-5 md:px-6">Indicative prices for display only. Not live quotes.</p>
       </div>
     </div>
   </section>

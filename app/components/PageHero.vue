@@ -19,18 +19,18 @@ useMotion(root, ({ reduce }, el) => {
 </script>
 
 <template>
-  <section ref="root" :data-scene="props.scene" class="relative pb-10 pt-32 text-center md:pb-14 md:pt-44" aria-labelledby="page-h">
+  <section ref="root" :data-scene="props.scene" class="relative pb-8 pt-[calc(5.5rem+env(safe-area-inset-top,0px))] text-center sm:pt-32 md:pb-14 md:pt-44" aria-labelledby="page-h">
     <SideLabel v-if="label" :text="label" />
     <div class="wrap flex flex-col items-center">
       <p data-k class="eyebrow flex items-center gap-3">
-        <span class="size-1.5 rounded-full bg-gold" />{{ eyebrow }}<span class="size-1.5 rounded-full bg-gold" />
+        <span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />{{ eyebrow }}<span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
       </p>
-      <h1 id="page-h" data-h class="display mt-5 max-w-[16ch] text-[clamp(2.75rem,1.6rem+4.6vw,6.5rem)]">
+      <h1 id="page-h" data-h class="display mt-4 max-w-[16ch] text-[clamp(2.5rem,1.5rem+4.6vw,6.5rem)] sm:mt-5">
         {{ title }}<template v-if="em"> <em class="text-red-2">{{ em }}</em></template>
       </h1>
-      <p v-if="lead" data-r class="mt-6 max-w-2xl text-mute md:text-lg">{{ lead }}</p>
-      <div data-r class="mt-8 flex flex-wrap justify-center gap-3"><slot /></div>
-      <div data-rule class="mt-10 h-16 w-px bg-gradient-to-b from-gold to-transparent" />
+      <p v-if="lead" data-r class="mt-4 max-w-2xl text-sm leading-relaxed text-mute sm:mt-6 sm:text-base md:text-lg">{{ lead }}</p>
+      <div v-if="$slots.default" data-r class="mt-7 flex w-full max-w-xs flex-col gap-2.5 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 [&>.btn]:w-full sm:[&>.btn]:w-auto"><slot /></div>
+      <div data-rule class="mt-8 h-12 w-px bg-gradient-to-b from-gold to-transparent sm:mt-10 sm:h-16" />
     </div>
   </section>
 </template>

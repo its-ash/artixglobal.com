@@ -327,7 +327,13 @@ onMounted(async () => {
   let ty = 0
   const cv = renderer.domElement
   cv.style.touchAction = 'pan-y'
-  const down = (e: PointerEvent) => { drag = true; lastX = e.clientX; lastY = e.clientY; cv.setPointerCapture(e.pointerId) }
+  const down = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return
+    drag = true
+    lastX = e.clientX
+    lastY = e.clientY
+    cv.setPointerCapture(e.pointerId)
+  }
   const move = (e: PointerEvent) => {
     if (drag) {
       dx = Math.max(-0.6, Math.min(0.6, dx + (e.clientX - lastX) * 0.004))
@@ -392,6 +398,10 @@ onMounted(async () => {
   stop = () => {
     renderer.setAnimationLoop(null)
     document.removeEventListener('visibilitychange', vis)
+    cv.removeEventListener('pointerdown', down)
+    cv.removeEventListener('pointermove', move)
+    cv.removeEventListener('pointerup', up)
+    cv.removeEventListener('pointercancel', up)
     ro.disconnect()
     scene.traverse((o) => {
       const m = o as unknown as { geometry?: { dispose: () => void }, material?: { dispose: () => void } }
@@ -414,7 +424,10 @@ onBeforeUnmount(() => stop())
 </template>
 
 <style scoped>
-.saturn :deep(canvas) { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--ease-out-quart); cursor: grab; }
-.saturn :deep(canvas:active) { cursor: grabbing; }
+.saturn :deep(canvas) { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--ease-out-quart); }
+@media (pointer: fine) {
+  .saturn :deep(canvas) { cursor: grab; }
+  .saturn :deep(canvas:active) { cursor: grabbing; }
+}
 .saturn.ready :deep(canvas) { opacity: 1; }
 </style>

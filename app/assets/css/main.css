@@ -38,11 +38,19 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--color-line-strong) var(--color-ink);
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
-  body { min-height: 100svh; overflow-x: clip; }
+  html.menu-open { overflow: hidden; }
+  body { min-height: 100svh; min-height: 100dvh; overflow-x: clip; overflow-wrap: break-word; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  a, button, [role="button"], input, select, textarea { touch-action: manipulation; }
   ::selection { background: var(--color-gold); color: var(--color-on-gold); }
   :focus-visible { outline: 2px solid var(--color-gold-2); outline-offset: 3px; border-radius: 6px; }
   img, canvas, svg { display: block; }
@@ -51,32 +59,43 @@
 }
 
 @layer components {
-  .wrap { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1.125rem, 4vw, 3rem); }
-  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; }
+  .wrap {
+    width: 100%; max-width: 88rem; margin-inline: auto;
+    padding-left: max(clamp(1.125rem, 4vw, 3rem), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(1.125rem, 4vw, 3rem), env(safe-area-inset-right, 0px));
+  }
+  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.96; text-wrap: balance; }
   .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-gold); }
   .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 
   .btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-    min-height: 3rem; padding: 0 1.5rem; border-radius: 999px; white-space: nowrap;
+    min-height: 3rem; max-width: 100%; padding: 0 1.4rem; border-radius: 999px; white-space: nowrap;
     font-weight: 500; font-size: 0.95rem; isolation: isolate; overflow: hidden;
-    transition: scale 160ms var(--ease-out-quart), background-color 200ms, color 200ms, border-color 200ms;
+    transition: scale 160ms var(--ease-out-quart), background-color 200ms, color 200ms, border-color 200ms, box-shadow 200ms;
   }
   .btn:active { scale: 0.97; }
-  .btn-gold { background: var(--color-gold); color: var(--color-on-gold); }
+  .btn-gold {
+    background: var(--color-gold); color: var(--color-on-gold);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 10px 26px -12px color-mix(in oklab, var(--color-gold) 45%, transparent);
+  }
   .btn-gold::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
     background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
     transform: translateX(-120%); transition: transform 700ms var(--ease-out-expo);
   }
   @media (hover: hover) { .btn-gold:hover::before { transform: translateX(120%); } .btn-gold:hover { background: var(--color-gold-2); } }
-  .btn-ghost { border: 1px solid var(--color-line-strong); color: var(--color-fg); background: rgb(236 233 225 / 0.03); }
+  .btn-ghost { border: 1px solid var(--color-line-strong); color: var(--color-fg); background: rgb(236 233 225 / 0.04); }
   @media (hover: hover) { .btn-ghost:hover { border-color: var(--color-gold); color: var(--color-gold-2); } }
-  .btn-lg { min-height: 3.5rem; padding: 0 2rem; font-size: 1rem; }
+  .btn-lg { min-height: 3.35rem; padding: 0 1.75rem; font-size: 0.98rem; }
+  @media (min-width: 640px) { .btn-lg { min-height: 3.5rem; padding: 0 2rem; font-size: 1rem; } }
 
   .card {
     position: relative; border-radius: var(--radius-card); background: var(--color-ink-2);
     border: 1px solid var(--color-line); overflow: hidden;
+    box-shadow: 0 1px 0 rgb(232 238 233 / 0.04) inset, 0 14px 36px -20px rgb(0 0 0 / 0.72);
   }
   .spot::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0;

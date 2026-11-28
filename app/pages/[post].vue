@@ -77,27 +77,27 @@ useMotion(root, ({ reduce }, el) => {
 
 <template>
   <div ref="root">
-    <div data-progress class="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gold" style="transform: scaleX(0)" aria-hidden="true" />
+    <div data-progress class="fixed inset-x-0 top-[env(safe-area-inset-top,0px)] z-[60] h-[3px] origin-left bg-gold" style="transform: scaleX(0)" aria-hidden="true" />
 
     <article data-article aria-labelledby="post-h">
-      <header data-scene="0" class="relative pb-12 pt-32 text-center md:pb-16 md:pt-44">
+      <header data-scene="0" class="relative pb-10 pt-[calc(5.5rem+env(safe-area-inset-top,0px))] text-center sm:pt-32 md:pb-16 md:pt-44">
         <SideLabel n="01" text="Article" />
         <div class="wrap flex flex-col items-center">
-          <NuxtLink data-k to="/blog/" class="group inline-flex min-h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-mute transition-colors duration-200 hover:border-gold hover:text-gold-2">
-            <PhArrowLeft :size="14" class="transition-transform duration-300 group-hover:-translate-x-0.5" />Back to blog
+          <NuxtLink data-k to="/blog/" class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm text-mute transition-colors duration-200 hover:border-gold hover:text-gold-2">
+            <PhArrowLeft :size="14" class="transition-transform duration-300 group-hover:-translate-x-0.5" aria-hidden="true" />Back to blog
           </NuxtLink>
-          <ul data-k class="mt-8 flex flex-wrap justify-center gap-x-2 gap-y-1" aria-label="Categories">
+          <ul data-k class="mt-6 flex flex-wrap justify-center gap-x-2 gap-y-1 sm:mt-8" aria-label="Categories">
             <li v-for="(c, n) in post.cats" :key="c" class="eyebrow flex items-center gap-2">
               <span v-if="n" class="size-1 rounded-full bg-red-2" aria-hidden="true" />{{ catName(c) }}
             </li>
           </ul>
-          <h1 id="post-h" data-h class="display mt-6 max-w-[20ch] text-[clamp(2.4rem,1.5rem+3.6vw,5.25rem)]">{{ post.title }}</h1>
-          <p data-r class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-mute">
-            <span class="inline-flex items-center gap-2"><PhUser :size="16" class="text-gold" />Written by {{ post.author }}</span>
-            <span class="inline-flex items-center gap-2"><PhCalendarBlank :size="16" class="text-gold" /><time :datetime="post.date">{{ fmtDate(post.date) }}</time></span>
-            <span class="inline-flex items-center gap-2"><PhClock :size="16" class="text-gold" />{{ mins }} min read</span>
+          <h1 id="post-h" data-h class="display mt-4 max-w-[20ch] text-[clamp(2.2rem,1.4rem+3.6vw,5.25rem)] sm:mt-6">{{ post.title }}</h1>
+          <p data-r class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-mute sm:mt-8 sm:gap-x-6 sm:text-sm">
+            <span class="inline-flex items-center gap-1.5 sm:gap-2"><PhUser :size="16" class="text-gold" aria-hidden="true" />Written by {{ post.author }}</span>
+            <span class="inline-flex items-center gap-1.5 sm:gap-2"><PhCalendarBlank :size="16" class="text-gold" aria-hidden="true" /><time :datetime="post.date">{{ fmtDate(post.date) }}</time></span>
+            <span class="inline-flex items-center gap-1.5 sm:gap-2"><PhClock :size="16" class="text-gold" aria-hidden="true" />{{ mins }} min read</span>
           </p>
-          <div data-r class="mt-10 h-16 w-px bg-gradient-to-b from-gold to-transparent" />
+          <div data-r class="mt-8 h-12 w-px bg-gradient-to-b from-gold to-transparent sm:mt-10 sm:h-16" />
         </div>
       </header>
 
