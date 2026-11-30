@@ -1,23 +1,32 @@
 <script setup lang="ts">
-import { PhCheck, PhCopy, PhPaperPlaneTilt, PhWarningCircle } from '@phosphor-icons/vue'
+import { PhCheck, PhCircleNotch, PhCopy, PhPaperPlaneTilt, PhWarningCircle } from '@phosphor-icons/vue'
 import { EMAIL } from '~/utils/site'
 
 type Key = 'first' | 'last' | 'email' | 'phone' | 'msg'
-interface Field { k: Key, label: string, type: string, auto: string, max: number, hint?: string, wide?: boolean }
+type Status = 'idle' | 'sending' | 'sent' | 'error'
+interface Field { k: Key, name: string, label: string, type: string, auto: string, max: number, hint?: string, wide?: boolean }
 
+const FORM_NAME = 'enquiry'
+const TIMEOUT_MS = 15000
 const FIELDS: Field[] = [
-  { k: 'first', label: 'First name', type: 'text', auto: 'given-name', max: 80 },
-  { k: 'last', label: 'Last name', type: 'text', auto: 'family-name', max: 80 },
-  { k: 'email', label: 'Email', type: 'email', auto: 'email', max: 254, hint: 'Format: name@example.com' },
-  { k: 'phone', label: 'Phone', type: 'tel', auto: 'tel', max: 32, hint: 'Include country code, e.g. +27 21 000 0000' },
-  { k: 'msg', label: 'Message', type: 'textarea', auto: 'off', max: 1500, wide: true }
+  { k: 'first', name: 'first_name', label: 'First name', type: 'text', auto: 'given-name', max: 80 },
+  { k: 'last', name: 'last_name', label: 'Last name', type: 'text', auto: 'family-name', max: 80 },
+  { k: 'email', name: 'email', label: 'Email', type: 'email', auto: 'email', max: 254, hint: 'Format: name@example.com' },
+  { k: 'phone', name: 'phone', label: 'Phone', type: 'tel', auto: 'tel', max: 32, hint: 'Include country code, e.g. +27 21 000 0000' },
+  { k: 'msg', name: 'message', label: 'Message', type: 'textarea', auto: 'off', max: 1500, wide: true }
 ]
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const RE_PHONE = /^\+?[\d\s().-]{6,}$/
 
+const runtimeConfig = useRuntimeConfig()
+const endpoint = computed(() => String(runtimeConfig.public.leadsEndpoint || '').trim())
+const formKey = computed(() => String(runtimeConfig.public.leadsFormKey || '').trim())
+
 const form = reactive<Record<Key, string>>({ first: '', last: '', email: '', phone: '', msg: '' })
+const honeypot = ref('')
 const touched = reactive<Partial<Record<Key, boolean>>>({})
-const sent = ref(false)
+const status = ref<Status>('idle')
+const submitError = ref('')
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -43,28 +52,93 @@ const copyEmail = async () => {
   } catch {}
 }
 
-const submit = () => {
+const resetFields = () => {
+  for (const f of FIELDS) {
+    form[f.k] = ''
+    touched[f.k] = false
+  }
+  honeypot.value = ''
+}
+
+const submit = async () => {
+  if (status.value === 'sending') return
+  submitError.value = ''
   FIELDS.forEach(f => (touched[f.k] = true))
   const bad = FIELDS.find(f => check(f))
   if (bad) {
-    sent.value = false
+    status.value = 'idle'
     document.getElementById(`f-${bad.k}`)?.focus()
     return
   }
-  const name = `${form.first.trim()} ${form.last.trim()}`
-  const subject = `Enquiry from ${name}`
-  const body = `Name: ${name}\nEmail: ${form.email.trim()}\nPhone: ${form.phone.trim()}\n\n${form.msg.trim()}`
-  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-  sent.value = true
+
+  if (honeypot.value.trim()) {
+    resetFields()
+    status.value = 'sent'
+    return
+  }
+
+  if (!endpoint.value || !formKey.value) {
+    status.value = 'error'
+    submitError.value = `The enquiry form is temporarily unavailable. Email ${EMAIL} directly.`
+    return
+  }
+
+  const firstName = form.first.trim()
+  const lastName = form.last.trim()
+  const name = `${firstName} ${lastName}`.trim()
+
+  status.value = 'sending'
+  try {
+    const res = await fetch(endpoint.value, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Form-Key': formKey.value
+      },
+      body: JSON.stringify({
+        _form_name: FORM_NAME,
+        name,
+        first_name: firstName,
+        last_name: lastName,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        subject: `Enquiry from ${name}`,
+        message: form.msg.trim()
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    })
+    const data = await res.json().catch(() => null) as { ok?: boolean; error?: string; message?: string } | null
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
+    }
+    resetFields()
+    status.value = 'sent'
+  } catch (err) {
+    status.value = 'error'
+    const isTimeout = err instanceof DOMException && err.name === 'TimeoutError'
+    submitError.value = isTimeout
+      ? `The request timed out. Try again, or email ${EMAIL} directly.`
+      : `We could not send your message right now. Try again, or email ${EMAIL} directly.`
+  }
 }
 
 onBeforeUnmount(() => clearTimeout(copyTimer))
 </script>
 
 <template>
-  <form class="card grid gap-5 p-5 text-left sm:p-6 md:grid-cols-2 md:p-9" novalidate aria-labelledby="enq-h" @submit.prevent="submit">
+  <form
+    :action="endpoint || undefined"
+    method="POST"
+    class="card grid gap-5 p-5 text-left sm:p-6 md:grid-cols-2 md:p-9"
+    novalidate
+    aria-labelledby="enq-h"
+    @submit.prevent="submit"
+  >
+    <input type="hidden" name="_form_key" :value="formKey" />
+    <input type="hidden" name="_form_name" :value="FORM_NAME" />
     <h3 id="enq-h" class="display text-3xl sm:text-4xl md:col-span-2">Enquiry Form</h3>
-    <p class="-mt-2 text-sm text-mute md:col-span-2">All fields are required. Your email app opens with the message ready to send to {{ EMAIL }}.</p>
+    <p class="-mt-2 text-sm text-mute md:col-span-2">All fields are required. Our team will review your enquiry and reply to your email.</p>
     <div v-for="f in FIELDS" :key="f.k" class="flex flex-col gap-1.5" :class="{ 'md:col-span-2': f.wide }">
       <label :for="`f-${f.k}`" class="text-sm font-medium">{{ f.label }} <span class="text-red-2" aria-hidden="true">*</span></label>
       <span v-if="f.hint" :id="`h-${f.k}`" class="text-xs text-dim">{{ f.hint }}</span>
@@ -72,7 +146,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         v-if="f.type === 'textarea'"
         :id="`f-${f.k}`"
         v-model="form[f.k]"
-        :name="f.k"
+        :name="f.name"
         rows="5"
         required
         :maxlength="f.max"
@@ -85,7 +159,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         v-else
         :id="`f-${f.k}`"
         v-model="form[f.k]"
-        :name="f.k"
+        :name="f.name"
         :type="f.type"
         :autocomplete="f.auto"
         required
@@ -101,13 +175,27 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         <span><span class="sr-only">Error: </span>{{ errs[f.k] }}</span>
       </p>
     </div>
+    <div class="sr-only" aria-hidden="true">
+      <label for="f-company-url">Company website</label>
+      <input id="f-company-url" v-model="honeypot" name="_hp" type="text" tabindex="-1" autocomplete="off">
+    </div>
     <div class="flex flex-col gap-3 md:col-span-2 md:flex-row md:flex-wrap md:items-center">
-      <button type="submit" class="btn btn-gold btn-lg w-full md:w-auto">Send Message <PhPaperPlaneTilt :size="18" aria-hidden="true" /></button>
+      <button type="submit" class="btn btn-gold btn-lg w-full disabled:cursor-not-allowed disabled:opacity-65 md:w-auto" :disabled="status === 'sending'">
+        <PhCircleNotch v-if="status === 'sending'" :size="18" class="animate-spin" aria-hidden="true" />
+        <span>{{ status === 'sending' ? 'Sending...' : 'Send Message' }}</span>
+        <PhPaperPlaneTilt v-if="status !== 'sending'" :size="18" aria-hidden="true" />
+      </button>
       <button type="button" class="btn btn-ghost btn-lg w-full md:w-auto" @click="copyEmail">
         <component :is="copied ? PhCheck : PhCopy" :size="17" class="text-gold" aria-hidden="true" />
         {{ copied ? 'Email copied' : 'Copy email' }}
       </button>
-      <p role="status" class="w-full text-sm text-gold-2">{{ sent ? 'Your email app opened with the message. Send it from there to finish.' : '' }}</p>
+      <p v-if="status === 'error' && submitError" role="alert" class="flex w-full items-start gap-2 text-sm text-red-2">
+        <PhWarningCircle :size="16" weight="bold" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>{{ submitError }}</span>
+      </p>
+      <p v-else role="status" aria-live="polite" class="w-full text-sm text-gold-2">
+        {{ status === 'sent' ? 'Thank you. Your enquiry has been sent to our desk.' : '' }}
+      </p>
     </div>
   </form>
 </template>

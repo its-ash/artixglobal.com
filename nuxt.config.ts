@@ -49,7 +49,13 @@ export default defineNuxtConfig({
     }
   },
   ssr: true,
-  runtimeConfig: { pages: PAGES },
+  runtimeConfig: {
+    pages: PAGES,
+    public: {
+      leadsEndpoint: 'https://leads.fxopspro.com/api/v1/ingest',
+      leadsFormKey: 'frm_live_yCtVWN4m_rIDLdfOCfuihJcZcNjYY-t3'
+    }
+  },
   nitro: {
     preset: 'static',
     prerender: { routes: ['/', ...PAGES.map(s => `/${s}/`), '/sitemap.xml'], crawlLinks: false, failOnError: true },
