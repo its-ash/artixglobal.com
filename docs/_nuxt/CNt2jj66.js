@@ -1,0 +1,1 @@
+import{n as e,t}from"./ANCyVpJg.js";import{Nt as n,St as r,mt as i,r as a}from"./D7OMqcKJ.js";var o=r({__name:`crypto-trading`,setup(r){let{desc:o}=e[`crypto-trading`];return a({slug:`crypto-trading`,title:`Crypto CFD Trading | Artix Global`,desc:o}),(e,r)=>{let a=t;return n(),i(a,{slug:`crypto-trading`})}}});export{o as default};

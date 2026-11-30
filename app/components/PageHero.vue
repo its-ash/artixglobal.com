@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
+import type { GlobalMascotPose } from '~/components/BearMascot.vue'
 
-const props = withDefaults(defineProps<{ eyebrow: string, title: string, em?: string, lead?: string, scene?: number, label?: string }>(), { scene: 0 })
+const props = withDefaults(defineProps<{ eyebrow: string, title: string, em?: string, lead?: string, scene?: number, label?: string, mascot?: GlobalMascotPose }>(), { scene: 0 })
 const root = ref<HTMLElement | null>(null)
 
 useMotion(root, ({ reduce }, el) => {
@@ -30,6 +31,7 @@ useMotion(root, ({ reduce }, el) => {
       </h1>
       <p v-if="lead" data-r class="mt-4 max-w-2xl text-sm leading-relaxed text-mute sm:mt-6 sm:text-base md:text-lg">{{ lead }}</p>
       <div v-if="$slots.default" data-r class="mt-7 flex w-full max-w-xs flex-col gap-2.5 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 [&>.btn]:w-full sm:[&>.btn]:w-auto"><slot /></div>
+      <BearMascot v-if="mascot" :pose="mascot" eager data-r class="mt-8 w-44 sm:mt-10 sm:w-52 md:w-60" />
       <div data-rule class="mt-8 h-12 w-px bg-gradient-to-b from-gold to-transparent sm:mt-10 sm:h-16" />
     </div>
   </section>

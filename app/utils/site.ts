@@ -67,6 +67,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'Partners',
     links: [
+      { label: 'Artix Prime', href: p('artix-prime'), note: 'Institutional & Prime-of-Prime liquidity' },
       { label: 'Introducing Broker', href: p('introducing-broker'), note: 'Grow with Artix' },
       { label: 'White-label Solution', href: p('white-label-solution'), note: 'Your brand, our stack' }
     ]

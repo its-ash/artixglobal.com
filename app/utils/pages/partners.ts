@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import {
-  PhCoins, PhDrop, PhHandCoins, PhMegaphone, PhPaintBrush, PhRocketLaunch, PhSliders, PhSmiley, PhTreeStructure
+  PhChartLineUp, PhCoins, PhCpu, PhDrop, PhHandCoins, PhLightning, PhMegaphone, PhPaintBrush, PhRocketLaunch, PhShieldCheck, PhSliders, PhSmiley, PhTreeStructure
 } from '@phosphor-icons/vue'
 
 export interface PtFeature { title: string, body: string, icon: Component }
@@ -160,4 +160,62 @@ export const LEGAL = {
   head: { eyebrow: 'Documents', title: 'Policies and', em: 'disclosures' } as PtHeadCopy,
   support: { title: 'Anytime support from our team', body: 'Questions about a policy? Write to us at' },
   risk: 'Risk warning'
+}
+
+export const PRIME = {
+  seo: {
+    title: 'Artix Prime | Institutional Liquidity | Artix Global',
+    description: 'Institutional Prime-of-Prime multi-asset liquidity, FIX 4.4 API connectivity and unified cross-margin execution on nTrader from Artix Global.'
+  },
+  hero: {
+    eyebrow: 'Institutional · Artix Prime',
+    title: 'Institutional liquidity, built to',
+    em: 'transform',
+    lead: 'Prime-of-Prime multi-asset liquidity, FIX 4.4 API connectivity and unified cross-margining on nTrader — engineered for brokers, prop firms, funds and high-volume desks.',
+    cta: 'Request Prime Access'
+  },
+  intro: {
+    head: { eyebrow: 'Prime-of-Prime', title: 'One margin engine across', em: 'six asset classes' } as PtHeadCopy,
+    body: [
+      'Artix Prime brings Tier-1 bank and non-bank liquidity into a single institutional margin account covering FX, precious metals, indices, commodities, equities and crypto CFDs.',
+      'Connect directly over FIX 4.4 API, nTrader Institutional, or leading liquidity bridges with full depth-of-market feeds and transparent post-trade execution reporting.',
+      'Backed by a 24/5 institutional desk and resilient low-latency routing, Artix Prime gives brokers, hedge funds and proprietary desks the execution power to scale without friction.'
+    ],
+    img: { src: '/img/partners/ntrader-white-label.webp', w: 794, h: 528, alt: 'Artix Prime institutional nTrader liquidity infrastructure' }
+  },
+  offer: {
+    head: { eyebrow: 'Prime capabilities', title: 'Built for', em: 'institutional flow' } as PtHeadCopy,
+    items: [
+      { title: 'Aggregated Liquidity', body: 'Deep multi-venue liquidity pools with raw spreads from 0.0 pips across FX, metals, indices, energy, equities and crypto CFDs.', icon: PhDrop },
+      { title: 'FIX 4.4 & nTrader', body: 'Ultra-low latency connectivity through FIX 4.4 API, nTrader Institutional and standard institutional liquidity bridges.', icon: PhCpu },
+      { title: 'Bespoke Streams', body: 'Custom pricing feeds and routing profiles matched to retail brokers, prop firms, hedge funds and quantitative desks.', icon: PhSliders },
+      { title: 'Cross-Margin Efficiency', body: 'Single unified USD margin account across every asset class with real-time exposure telemetry and flexible collateral.', icon: PhShieldCheck },
+      { title: 'Resilient Execution', body: 'Redundant matching engines near major pricing hubs keep fills steady through high-impact macro releases.', icon: PhLightning },
+      { title: '24/5 Institutional Desk', body: 'Direct access to senior liquidity managers and integration engineers from sandbox testing through live scaling.', icon: PhChartLineUp }
+    ] as PtFeature[]
+  },
+  band: {
+    eyebrow: 'Direct market access',
+    title: 'Power your desk with',
+    em: 'Artix Prime',
+    lead: 'Plug into institutional spreads, deep order books and dedicated technical onboarding built around your flow.',
+    cta: 'Request Prime Access'
+  },
+  steps: {
+    head: { eyebrow: 'Onboarding', title: 'Go live in', em: '3 steps' } as PtHeadCopy,
+    items: [
+      { n: '01', title: 'Scope Your Flow', body: 'Share your target instruments, volume profile and connectivity preferences with our institutional liquidity desk.' },
+      { n: '02', title: 'Integrate & Benchmark', body: 'Receive sandbox FIX 4.4 or nTrader bridge credentials, validate market depth and test execution latency.' },
+      { n: '03', title: 'Scale Across Markets', body: 'Fund your unified cross-margin account and go live across all six asset classes with 24/5 desk oversight.' }
+    ] as PtStep[],
+    cta: 'Request Prime Access'
+  },
+  accounts: {
+    head: {
+      eyebrow: 'Account tiers',
+      title: 'Institutional and active',
+      em: 'accounts',
+      lead: 'From bespoke Prime-of-Prime credit lines to raw-spread nTrader trading accounts across global markets.'
+    } as PtHeadCopy
+  }
 }

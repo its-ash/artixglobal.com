@@ -5,7 +5,7 @@ import { POSTS } from './app/utils/pages/blog'
 const PAGES = [
   'accounts', 'ntrader-windows', 'ntrader-mobile',
   'precious-metals', 'forex-trading', 'commodities-trading', 'stocks-trading', 'indices-trading', 'crypto-trading',
-  'economic-calender', 'blog', 'introducing-broker', 'white-label-solution',
+  'economic-calender', 'blog', 'artix-prime', 'introducing-broker', 'white-label-solution',
   'about-us', 'careers', 'legal-docs', 'support', 'contact',
   ...POSTS.map(p => p.slug)
 ]

@@ -32,6 +32,7 @@ Canonical brand mascot specification for **Artix Global** (`artixglobal.com`), p
 | `verify` | `mascot/verify.webp` | `356 × 470` | `HomeSteps.vue` — Step 02 (Verify your identity) |
 | `trade` | `mascot/trade.webp` | `388 × 456` | `HomeSteps.vue` — Step 03 (Fund and trade) |
 | `oops` | `mascot/oops.webp` | `431 × 457` | `error.vue` — 404 / error state |
+| `prime` | `mascot/prime.webp` | `342 × 560` | `artix-prime.vue` — Optimus Prime-inspired armored commander |
 
 ## Wiring
 - **Component**: `app/components/BearMascot.vue` (`pose?: 'stand' | 'signup' | 'verify' | 'trade' | 'oops'`)

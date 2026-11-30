@@ -4,7 +4,8 @@ const POSES = {
   signup: { src: '/img/mascot/signup.webp', w: 301, h: 464, alt: 'Artix Global polar bear filling out the registration form' },
   verify: { src: '/img/mascot/verify.webp', w: 356, h: 470, alt: 'Artix Global polar bear holding a verified identity badge' },
   trade: { src: '/img/mascot/trade.webp', w: 388, h: 456, alt: 'Artix Global polar bear trading with a rising candlestick chart' },
-  oops: { src: '/img/mascot/oops.webp', w: 431, h: 457, alt: 'Artix Global polar bear holding a broken chart' }
+  oops: { src: '/img/mascot/oops.webp', w: 431, h: 457, alt: 'Artix Global polar bear holding a broken chart' },
+  prime: { src: '/img/mascot/prime.webp', w: 342, h: 560, alt: 'Artix Prime Optimus Prime-inspired armored polar bear mascot' }
 } as const
 
 export type GlobalMascotPose = keyof typeof POSES
