@@ -1,1 +1,0 @@
-import{n as e,t}from"./ANCyVpJg.js";import{Nt as n,St as r,mt as i,r as a}from"./D7OMqcKJ.js";var o=r({__name:`indices-trading`,setup(r){let{desc:o}=e[`indices-trading`];return a({slug:`indices-trading`,title:`Indices Trading | Artix Global`,desc:o}),(e,r)=>{let a=t;return n(),i(a,{slug:`indices-trading`})}}});export{o as default};

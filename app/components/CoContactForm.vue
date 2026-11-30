@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { PhCheck, PhCircleNotch, PhCopy, PhPaperPlaneTilt, PhWarningCircle } from '@phosphor-icons/vue'
+import { PhCheck, PhCheckCircle, PhCircleNotch, PhCopy, PhPaperPlaneTilt, PhWarningCircle } from '@phosphor-icons/vue'
 import { EMAIL } from '~/utils/site'
 
 type Key = 'first' | 'last' | 'email' | 'phone' | 'msg'
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 interface Field { k: Key, name: string, label: string, type: string, auto: string, max: number, hint?: string, wide?: boolean }
+interface SubmittedEnquiry { name: string, email: string, phone: string }
 
 const FORM_NAME = 'enquiry'
 const TIMEOUT_MS = 15000
@@ -27,6 +28,8 @@ const honeypot = ref('')
 const touched = reactive<Partial<Record<Key, boolean>>>({})
 const status = ref<Status>('idle')
 const submitError = ref('')
+const submitted = ref<SubmittedEnquiry | null>(null)
+const doneHeading = useTemplateRef<HTMLHeadingElement>('doneHeading')
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -60,6 +63,13 @@ const resetFields = () => {
   honeypot.value = ''
 }
 
+const resetForm = () => {
+  resetFields()
+  submitted.value = null
+  submitError.value = ''
+  status.value = 'idle'
+}
+
 const submit = async () => {
   if (status.value === 'sending') return
   submitError.value = ''
@@ -71,9 +81,18 @@ const submit = async () => {
     return
   }
 
+  const firstName = form.first.trim()
+  const lastName = form.last.trim()
+  const name = `${firstName} ${lastName}`.trim()
+  const email = form.email.trim()
+  const phone = form.phone.trim()
+
   if (honeypot.value.trim()) {
+    submitted.value = { name, email, phone }
     resetFields()
     status.value = 'sent'
+    await nextTick()
+    doneHeading.value?.focus()
     return
   }
 
@@ -82,10 +101,6 @@ const submit = async () => {
     submitError.value = `The enquiry form is temporarily unavailable. Email ${EMAIL} directly.`
     return
   }
-
-  const firstName = form.first.trim()
-  const lastName = form.last.trim()
-  const name = `${firstName} ${lastName}`.trim()
 
   status.value = 'sending'
   try {
@@ -101,8 +116,8 @@ const submit = async () => {
         name,
         first_name: firstName,
         last_name: lastName,
-        email: form.email.trim(),
-        phone: form.phone.trim(),
+        email,
+        phone,
         subject: `Enquiry from ${name}`,
         message: form.msg.trim()
       }),
@@ -112,8 +127,11 @@ const submit = async () => {
     if (!res.ok || data?.ok === false) {
       throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
     }
+    submitted.value = { name, email, phone }
     resetFields()
     status.value = 'sent'
+    await nextTick()
+    doneHeading.value?.focus()
   } catch (err) {
     status.value = 'error'
     const isTimeout = err instanceof DOMException && err.name === 'TimeoutError'
@@ -127,7 +145,40 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
 </script>
 
 <template>
+  <div v-if="status === 'sent' && submitted" role="status" class="card flex flex-col items-start p-5 text-left sm:p-6 md:p-9">
+    <span class="grid size-12 place-items-center rounded-2xl border border-[color-mix(in_oklab,var(--color-gold)_40%,transparent)] bg-[color-mix(in_oklab,var(--color-gold)_12%,transparent)] text-gold">
+      <PhCheckCircle :size="26" weight="duotone" aria-hidden="true" />
+    </span>
+    <h3 id="enq-done-h" ref="doneHeading" tabindex="-1" class="display mt-5 scroll-mt-32 text-3xl outline-none sm:text-4xl">
+      Message sent
+    </h3>
+    <p class="mt-3 max-w-[54ch] text-base leading-relaxed text-mute">
+      Thank you, <strong class="font-medium text-fg">{{ submitted.name }}</strong>. Our desk received your enquiry and will reply to
+      <span class="font-mono text-fg">{{ submitted.email }}</span>.
+    </p>
+    <dl class="mt-6 grid w-full gap-4 rounded-xl border border-line bg-ink/70 p-4 text-sm sm:grid-cols-2">
+      <div>
+        <dt class="text-xs text-dim">Reply to</dt>
+        <dd class="mt-1 break-all font-mono text-fg">{{ submitted.email }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-dim">Phone</dt>
+        <dd class="mt-1 font-mono text-fg">{{ submitted.phone }}</dd>
+      </div>
+    </dl>
+    <div class="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+      <button type="button" class="btn btn-gold btn-lg w-full sm:w-auto" @click="resetForm">
+        Send another message
+      </button>
+      <button type="button" class="btn btn-ghost btn-lg w-full sm:w-auto" @click="copyEmail">
+        <component :is="copied ? PhCheck : PhCopy" :size="17" class="text-gold" aria-hidden="true" />
+        {{ copied ? 'Email copied' : 'Copy email' }}
+      </button>
+    </div>
+  </div>
+
   <form
+    v-else
     :action="endpoint || undefined"
     method="POST"
     class="card grid gap-5 p-5 text-left sm:p-6 md:grid-cols-2 md:p-9"
@@ -179,6 +230,10 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
       <label for="f-company-url">Company website</label>
       <input id="f-company-url" v-model="honeypot" name="_hp" type="text" tabindex="-1" autocomplete="off">
     </div>
+    <div v-if="status === 'error' && submitError" role="alert" class="flex items-start gap-2 rounded-xl border border-[color-mix(in_oklab,var(--color-red)_45%,transparent)] bg-[color-mix(in_oklab,var(--color-red)_10%,var(--color-ink))] p-4 text-sm text-fg md:col-span-2">
+      <PhWarningCircle :size="18" weight="bold" class="mt-0.5 shrink-0 text-red-2" aria-hidden="true" />
+      <span>{{ submitError }}</span>
+    </div>
     <div class="flex flex-col gap-3 md:col-span-2 md:flex-row md:flex-wrap md:items-center">
       <button type="submit" class="btn btn-gold btn-lg w-full disabled:cursor-not-allowed disabled:opacity-65 md:w-auto" :disabled="status === 'sending'">
         <PhCircleNotch v-if="status === 'sending'" :size="18" class="animate-spin" aria-hidden="true" />
@@ -189,13 +244,6 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         <component :is="copied ? PhCheck : PhCopy" :size="17" class="text-gold" aria-hidden="true" />
         {{ copied ? 'Email copied' : 'Copy email' }}
       </button>
-      <p v-if="status === 'error' && submitError" role="alert" class="flex w-full items-start gap-2 text-sm text-red-2">
-        <PhWarningCircle :size="16" weight="bold" class="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{{ submitError }}</span>
-      </p>
-      <p v-else role="status" aria-live="polite" class="w-full text-sm text-gold-2">
-        {{ status === 'sent' ? 'Thank you. Your enquiry has been sent to our desk.' : '' }}
-      </p>
     </div>
   </form>
 </template>

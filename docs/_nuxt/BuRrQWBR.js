@@ -1,0 +1,1 @@
+import{n as e,t}from"./BArFr1bE.js";import{Nt as n,St as r,mt as i,r as a}from"./DiySTY1k.js";var o=r({__name:`commodities-trading`,setup(r){let{desc:o}=e[`commodities-trading`];return a({slug:`commodities-trading`,title:`Commodities Trading | Artix Global`,desc:o}),(e,r)=>{let a=t;return n(),i(a,{slug:`commodities-trading`})}}});export{o as default};

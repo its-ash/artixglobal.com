@@ -1,1 +1,0 @@
-import{n as e,t}from"./ANCyVpJg.js";import{Nt as n,St as r,mt as i,r as a}from"./D7OMqcKJ.js";var o=r({__name:`precious-metals`,setup(r){let{desc:o}=e[`precious-metals`];return a({slug:`precious-metals`,title:`Precious Metals Trading | Artix Global`,desc:o}),(e,r)=>{let a=t;return n(),i(a,{slug:`precious-metals`})}}});export{o as default};
