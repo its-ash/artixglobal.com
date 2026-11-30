@@ -16,7 +16,7 @@ useHead({
   script: [ldJson({
     '@context': 'https://schema.org',
     '@graph': [
-      { ...ORG, sameAs: ['https://artixcapital.com/', 'https://prop.itsash.in/'] },
+      { ...ORG, sameAs: ['https://artixcapital.com/', 'https://artixfunded.com/'] },
       { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: SITE_NAME, alternateName: ['Artix Global Markets', 'Artix'], url: `${ORIGIN}/`, description: SITE_DESC, inLanguage: 'en', publisher: { '@id': ORG_ID } },
       {
         '@type': 'ItemList',
