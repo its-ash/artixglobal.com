@@ -44,7 +44,7 @@ useMotion(root, ({ reduce, fine }, el) => {
   <section id="platform" ref="root" data-scene="4" class="relative isolate overflow-hidden py-16 sm:py-24 md:py-36" aria-labelledby="pf-h">
     <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
       <div class="grid-lines absolute inset-0" />
-      <div data-ghost class="absolute inset-x-0 top-[42%] grid justify-items-center">
+      <div data-ghost class="absolute inset-x-0 top-[42%] grid justify-items-center will-change-transform">
         <span class="display whitespace-nowrap text-[clamp(7rem,26vw,24rem)] leading-none text-fg/[0.05]">nTrader</span>
       </div>
     </div>
@@ -60,55 +60,59 @@ useMotion(root, ({ reduce, fine }, el) => {
     </div>
 
     <div class="wrap mt-8 md:mt-11">
-      <div class="p-card beam-frame relative isolate w-full overflow-hidden rounded-[1.6rem] border border-line bg-ink p-4 text-fg shadow-[0_32px_72px_-28px_rgb(6_8_10/.92)] sm:rounded-[2rem] sm:p-8 lg:p-12">
-        <ClientOnly><PlatformField /></ClientOnly>
-        <span class="p-shade pointer-events-none absolute inset-0 -z-[5]" aria-hidden="true" />
+      <div class="p-card beam-shell w-full rounded-[1.6rem] shadow-[0_32px_72px_-28px_rgb(6_8_10/.92)] sm:rounded-[2rem]">
+        <div class="relative z-10 isolate w-full overflow-hidden rounded-[calc(1.6rem-1px)] bg-ink p-4 text-fg sm:rounded-[calc(2rem-1px)] sm:p-8 lg:p-12">
+          <span class="shimmer-rule pointer-events-none absolute inset-x-0 top-0 z-20" aria-hidden="true" />
+          <span class="shimmer-rule rev pointer-events-none absolute inset-x-0 bottom-0 z-20" aria-hidden="true" />
+          <ClientOnly><PlatformField /></ClientOnly>
+          <span class="p-shade pointer-events-none absolute inset-0 -z-[5]" aria-hidden="true" />
 
-        <div class="relative flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
-          <div class="flex flex-col items-center gap-4 sm:gap-5 lg:flex-row">
-            <div class="float-ambient rounded-2xl border border-line-strong bg-ink-2/75 p-2.5 backdrop-blur-md">
-              <BrandNtrader :size="56" class="block shrink-0 sm:size-16" aria-hidden="true" />
+          <div class="relative flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
+            <div class="flex flex-col items-center gap-4 sm:gap-5 lg:flex-row">
+              <div class="float-ambient rounded-2xl border border-line-strong bg-ink-2/92 p-2.5">
+                <BrandNtrader :size="56" class="block shrink-0 sm:size-16" aria-hidden="true" />
+              </div>
+              <div>
+                <p class="display text-3xl sm:text-4xl md:text-5xl">{{ NTRADER.label }}</p>
+                <p class="mt-2 max-w-md text-sm leading-relaxed text-fg/80 md:text-base">{{ NTRADER.desc }}</p>
+              </div>
             </div>
-            <div>
-              <p class="display text-3xl sm:text-4xl md:text-5xl">{{ NTRADER.label }}</p>
-              <p class="mt-2 max-w-md text-sm leading-relaxed text-fg/80 md:text-base">{{ NTRADER.desc }}</p>
-            </div>
+            <ul class="flex flex-wrap justify-center gap-2 lg:justify-end">
+              <li v-for="c in CAPS" :key="c" class="rounded-full border border-gold/25 bg-ink-2/92 px-3 py-1.5 font-mono text-[0.68rem] tracking-wider text-gold-2 uppercase">{{ c }}</li>
+            </ul>
           </div>
-          <ul class="flex flex-wrap justify-center gap-2 lg:justify-end">
-            <li v-for="c in CAPS" :key="c" class="rounded-full border border-gold/25 bg-ink-2/80 px-3 py-1.5 font-mono text-[0.68rem] tracking-wider text-gold-2 uppercase backdrop-blur-md">{{ c }}</li>
+
+          <div class="shimmer-rule my-6 sm:my-8 lg:my-10" />
+
+          <ul class="grid w-full gap-3 sm:grid-cols-3 sm:gap-4">
+            <li v-for="(o, i) in NTRADER.opts" :key="o.id" class="p-opt min-w-0">
+              <NuxtLink
+                :to="o.href"
+                :external="!local(o.href)"
+                :target="local(o.href) ? undefined : '_blank'"
+                :rel="local(o.href) ? undefined : 'noopener noreferrer'"
+                class="dl relative isolate flex h-full items-center gap-3.5 overflow-hidden rounded-[1.15rem] border border-line-strong bg-ink/88 p-4 text-left sm:min-h-[14.5rem] sm:flex-col sm:items-start sm:justify-between sm:gap-4 sm:rounded-[1.3rem] sm:p-6"
+                :data-live="live === i || undefined"
+                :aria-label="label(o)"
+              >
+                <span class="dl-glow pointer-events-none absolute inset-0 -z-[1]" aria-hidden="true" />
+                <component :is="ICON[o.icon]" :size="170" weight="thin" class="dl-ghost pointer-events-none absolute -bottom-10 -right-10 -z-[1] max-sm:-bottom-8 max-sm:size-28" aria-hidden="true" />
+                <span class="dl-ico relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-line-strong bg-ink-2 text-gold-2 sm:size-14">
+                  <component :is="ICON[o.icon]" :size="24" weight="duotone" class="dl-i1" aria-hidden="true" />
+                  <component :is="ICON[o.icon]" :size="24" weight="fill" class="dl-i2 absolute" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 flex-1 sm:flex-none">
+                  <span class="block font-mono text-[0.65rem] tracking-[0.16em] text-fg/60 uppercase max-sm:hidden">Launch</span>
+                  <span class="block text-base font-semibold sm:mt-1 sm:font-[family-name:var(--font-display)] sm:text-3xl sm:font-normal sm:leading-none sm:tracking-[-0.02em]">{{ o.label }}</span>
+                  <span class="mt-0.5 block line-clamp-2 text-xs text-fg/75 sm:truncate sm:text-sm">{{ o.title }}</span>
+                </span>
+                <span class="dl-arrow grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-fg/80 sm:absolute sm:right-5 sm:top-5 sm:size-10" aria-hidden="true">
+                  <PhArrowUpRight :size="16" weight="bold" />
+                </span>
+              </NuxtLink>
+            </li>
           </ul>
         </div>
-
-        <div class="shimmer-rule my-6 sm:my-8 lg:my-10" />
-
-        <ul class="grid w-full gap-3 sm:grid-cols-3 sm:gap-4">
-          <li v-for="(o, i) in NTRADER.opts" :key="o.id" class="p-opt min-w-0">
-            <NuxtLink
-              :to="o.href"
-              :external="!local(o.href)"
-              :target="local(o.href) ? undefined : '_blank'"
-              :rel="local(o.href) ? undefined : 'noopener noreferrer'"
-              class="dl relative isolate flex h-full items-center gap-3.5 overflow-hidden rounded-[1.15rem] border border-line-strong bg-ink/84 p-4 text-left backdrop-blur-md sm:min-h-[14.5rem] sm:flex-col sm:items-start sm:justify-between sm:gap-4 sm:rounded-[1.3rem] sm:p-6"
-              :data-live="live === i || undefined"
-              :aria-label="label(o)"
-            >
-              <span class="dl-glow pointer-events-none absolute inset-0 -z-[1]" aria-hidden="true" />
-              <component :is="ICON[o.icon]" :size="170" weight="thin" class="dl-ghost pointer-events-none absolute -bottom-10 -right-10 -z-[1] max-sm:-bottom-8 max-sm:size-28" aria-hidden="true" />
-              <span class="dl-ico relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-line-strong bg-ink-2 text-gold-2 sm:size-14">
-                <component :is="ICON[o.icon]" :size="24" weight="duotone" class="dl-i1" aria-hidden="true" />
-                <component :is="ICON[o.icon]" :size="24" weight="fill" class="dl-i2 absolute" aria-hidden="true" />
-              </span>
-              <span class="min-w-0 flex-1 sm:flex-none">
-                <span class="block font-mono text-[0.65rem] tracking-[0.16em] text-fg/60 uppercase max-sm:hidden">Launch</span>
-                <span class="block text-base font-semibold sm:mt-1 sm:font-[family-name:var(--font-display)] sm:text-3xl sm:font-normal sm:leading-none sm:tracking-[-0.02em]">{{ o.label }}</span>
-                <span class="mt-0.5 block line-clamp-2 text-xs text-fg/75 sm:truncate sm:text-sm">{{ o.title }}</span>
-              </span>
-              <span class="dl-arrow grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-fg/80 sm:absolute sm:right-5 sm:top-5 sm:size-10" aria-hidden="true">
-                <PhArrowUpRight :size="16" weight="bold" />
-              </span>
-            </NuxtLink>
-          </li>
-        </ul>
       </div>
     </div>
   </section>

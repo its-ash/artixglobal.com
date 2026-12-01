@@ -174,7 +174,7 @@ useMotion(root, ({ reduce }, el) => {
             </div>
             <h3 class="display relative mt-4 text-[2.25rem] sm:mt-6 sm:text-[2.6rem] lg:text-5xl">{{ m.name }}</h3>
             <p class="relative mt-2 text-sm leading-relaxed text-mute sm:mt-2.5 sm:text-[0.94rem]">{{ m.desc }}</p>
-            <svg viewBox="0 0 280 64" class="spark relative mt-auto h-12 w-full overflow-visible sm:h-16" preserveAspectRatio="none" aria-hidden="true">
+            <svg viewBox="0 -6 280 76" class="spark relative mt-auto h-12 w-full sm:h-16" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient :id="`sg-${m.key}`" x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0" stop-color="var(--color-gold)" stop-opacity=".3" />
@@ -217,7 +217,7 @@ useMotion(root, ({ reduce }, el) => {
           <PhCaretLeft :size="18" weight="bold" aria-hidden="true" />
         </button>
 
-        <div class="hidden items-center gap-1 rounded-full border border-line bg-ink-2/85 p-1 backdrop-blur-md md:inline-flex" role="group" aria-label="Jump to market">
+        <div class="hidden items-center gap-1 rounded-full border border-line bg-ink-2/94 p-1 md:inline-flex" role="group" aria-label="Jump to market">
           <button
             v-for="(m, i) in MARKETS"
             :key="m.key"

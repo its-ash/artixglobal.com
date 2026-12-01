@@ -8,7 +8,7 @@ const BASE: [string, number, number][] = [
 
 const quotes = ref<Quote[]>(BASE.map(([sym, px, dp]) => ({ sym, px, chg: 0, dir: 0, dp })))
 let timer: ReturnType<typeof setInterval> | null = null
-let users = 0
+let activeCount = 0
 
 const tick = () => {
   quotes.value = quotes.value.map((q, i) => {
@@ -19,14 +19,22 @@ const tick = () => {
   })
 }
 
-export const useFeed = () => {
-  onMounted(() => {
-    users++
-    if (!timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => document.hidden || tick(), 1600)
-  })
-  onBeforeUnmount(() => {
-    if (--users === 0 && timer) { clearInterval(timer); timer = null }
-  })
+export const useFeed = (active?: Ref<boolean>) => {
+  let counted = false
+  const setActive = (on: boolean) => {
+    if (on === counted) return
+    counted = on
+    if (on) {
+      activeCount++
+      if (!timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => document.hidden || tick(), 1600)
+    } else if (--activeCount === 0 && timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  }
+  onMounted(() => setActive(active ? active.value : true))
+  if (active) watch(active, v => setActive(v))
+  onBeforeUnmount(() => setActive(false))
   return quotes
 }
 

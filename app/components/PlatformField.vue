@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { NEON, NEON_RED } from '~/utils/site'
-import { adaptiveDpr, damp } from '~/utils/gl'
+import { damp } from '~/utils/gl'
 
 const host = ref<HTMLElement | null>(null)
-const visible = useInView(host, { rootMargin: '100px' })
+const visible = useInView(host, { rootMargin: '40px' })
 let run = (_: boolean) => {}
 let stop = () => {}
 
@@ -15,11 +15,11 @@ onMounted(async () => {
   const THREE = await import('three')
   let renderer: InstanceType<typeof THREE.WebGLRenderer>
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' })
+    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'default' })
   } catch {
     return
   }
-  const dpr = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5)
+  const dpr = 1
   renderer.setPixelRatio(dpr)
   renderer.setClearColor(0x000000, 0)
   el.appendChild(renderer.domElement)
@@ -29,13 +29,13 @@ onMounted(async () => {
   cam.position.set(0, 3.4, 9)
   cam.lookAt(0, 0, -2)
 
-  const [sx, sz] = small ? [90, 46] : [170, 80]
+  const [sx, sz] = small ? [56, 28] : [84, 42]
   const geo = new THREE.PlaneGeometry(26, 14, sx, sz)
   geo.rotateX(-Math.PI / 2)
-  const SIZE = small ? 2.6 : 2.2
+  const SIZE = small ? 3.2 : 2.9
   const u = {
     uTime: { value: 0 }, uM: { value: new THREE.Vector2() },
-    uSize: { value: SIZE * dpr },
+    uSize: { value: SIZE },
     uNeon: { value: new THREE.Color(NEON) }, uRed: { value: new THREE.Color(NEON_RED) }
   }
   const mat = new THREE.ShaderMaterial({
@@ -74,7 +74,15 @@ onMounted(async () => {
   scene.add(pts)
 
   const m = { x: 0, y: 0, tx: 0, ty: 0 }
+  let listening = false
   const onMove = (e: PointerEvent) => { m.tx = e.clientX / innerWidth - 0.5; m.ty = e.clientY / innerHeight - 0.5 }
+  const setMove = (on: boolean) => {
+    if (on === listening) return
+    listening = on
+    if (on) addEventListener('pointermove', onMove, { passive: true })
+    else removeEventListener('pointermove', onMove)
+  }
+
   const resize = () => {
     const w = Math.max(1, el.clientWidth)
     const h = Math.max(1, el.clientHeight)
@@ -84,18 +92,15 @@ onMounted(async () => {
     if (!raf) renderer.render(scene, cam)
   }
 
-  const quality = adaptiveDpr(dpr, 0.75, (d) => {
-    renderer.setPixelRatio(d)
-    u.uSize.value = SIZE * d
-  })
   let raf = 0
   let prev = 0
   let t = 4
+  const MIN_STEP = 1000 / 40
   const frame = (now: number) => {
-    const raw = (now - (prev || now)) / 1000
-    const dt = Math.min(raw, 0.05)
+    raf = requestAnimationFrame(frame)
+    if (prev && now - prev < MIN_STEP) return
+    const dt = Math.min((now - (prev || now)) / 1000, 0.05)
     prev = now
-    quality(raw)
     t += dt
     m.x = damp(m.x, m.tx, 2.45, dt)
     m.y = damp(m.y, m.ty, 2.45, dt)
@@ -105,15 +110,14 @@ onMounted(async () => {
     cam.position.y = 3.4 - m.y * 0.8
     cam.lookAt(0, 0, -2)
     renderer.render(scene, cam)
-    raf = requestAnimationFrame(frame)
   }
   const ro = new ResizeObserver(resize)
   ro.observe(el)
   resize()
-  addEventListener('pointermove', onMove, { passive: true })
 
   run = (on: boolean) => {
     if (reduce) return
+    setMove(on)
     if (on && !raf) { prev = 0; raf = requestAnimationFrame(frame) }
     if (!on && raf) { cancelAnimationFrame(raf); raf = 0 }
   }
@@ -126,7 +130,7 @@ onMounted(async () => {
   stop = () => {
     run(false)
     ro.disconnect()
-    removeEventListener('pointermove', onMove)
+    setMove(false)
     document.removeEventListener('visibilitychange', vis)
     geo.dispose()
     mat.dispose()

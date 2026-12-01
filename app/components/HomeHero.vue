@@ -5,6 +5,7 @@ import { PhArrowRight, PhCaretDown } from '@phosphor-icons/vue'
 
 const root = ref<HTMLElement | null>(null)
 const intro = useState('intro', () => false)
+const inView = useInView(root, { rootMargin: '60px' })
 
 const FACTS = [
   { v: '0.0', u: 'pips', l: 'Raw spreads from', anim: { from: 1.8, to: 0.0, fmt: (n: number) => n.toFixed(1) } },
@@ -69,30 +70,16 @@ watch(intro, v => v && enter?.play())
       <div class="glow-a absolute left-1/2 top-[16%] size-[86vmax] -translate-x-1/2 rounded-full" />
       <div class="glow-b absolute left-1/2 top-[48%] size-[74vmax] -translate-x-1/2 rounded-full" />
       <div class="grid-bg absolute inset-0" />
-      <svg data-rings viewBox="0 0 1000 1000" class="orbital-stage absolute left-1/2 top-[52%] size-[min(115vw,66rem)] -translate-x-1/2 -translate-y-1/2 opacity-40" fill="none">
-        <g class="ring-cw">
-          <circle cx="500" cy="500" r="355" stroke="url(#orb-g)" stroke-width="0.9" stroke-dasharray="4 10" />
-          <circle cx="855" cy="500" r="3" fill="var(--color-gold)" />
-          <circle cx="145" cy="500" r="2.2" fill="var(--color-red-2)" />
-        </g>
-        <g class="ring-ccw">
-          <circle cx="500" cy="500" r="445" stroke="url(#orb-r)" stroke-width="0.75" stroke-dasharray="2 14" />
-          <circle cx="500" cy="55" r="2.6" fill="var(--color-gold-2)" />
-          <circle cx="500" cy="945" r="2.6" fill="var(--color-red)" />
-        </g>
-        <defs>
-          <linearGradient id="orb-g" x1="145" y1="145" x2="855" y2="855" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="var(--color-gold)" stop-opacity="0.55" />
-            <stop offset="0.5" stop-color="var(--color-fg)" stop-opacity="0.12" />
-            <stop offset="1" stop-color="var(--color-red)" stop-opacity="0.4" />
-          </linearGradient>
-          <linearGradient id="orb-r" x1="55" y1="500" x2="945" y2="500" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="var(--color-red)" stop-opacity="0.38" />
-            <stop offset="0.5" stop-color="var(--color-fg)" stop-opacity="0.08" />
-            <stop offset="1" stop-color="var(--color-gold)" stop-opacity="0.45" />
-          </linearGradient>
-        </defs>
-      </svg>
+      <div data-rings class="orbital-stage pointer-events-none absolute left-1/2 top-[52%] size-[min(115vw,64rem)] -translate-x-1/2 -translate-y-1/2" :class="{ paused: !inView }">
+        <div class="ring-cw absolute inset-[14%] rounded-full border border-dashed border-gold/25">
+          <span class="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-gold" />
+          <span class="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-red-2" />
+        </div>
+        <div class="ring-ccw absolute inset-[5%] rounded-full border border-dashed border-line-strong/60">
+          <span class="absolute left-0 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-2" />
+          <span class="absolute right-0 top-1/2 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-red" />
+        </div>
+      </div>
     </div>
 
     <div data-g class="absolute inset-x-0 top-[50%] -z-[5] mx-auto h-[68svh] md:top-[26%] md:h-[100svh]">
@@ -114,12 +101,12 @@ watch(intro, v => v && enter?.play())
       <div data-line class="shimmer-rule mt-5 w-44 sm:mt-6 sm:w-52" />
       <div data-r class="mt-6 flex w-full max-w-xs flex-col gap-2.5 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:justify-center sm:gap-3">
         <a v-magnetic :href="SIGNUP" class="btn btn-gold btn-lg w-full sm:w-auto">Start Trading <PhArrowRight :size="18" aria-hidden="true" /></a>
-        <a :href="SIGNUP" class="btn btn-ghost btn-lg w-full !bg-ink/60 backdrop-blur-md sm:w-auto">Try Demo Account</a>
+        <a :href="SIGNUP" class="btn btn-ghost btn-lg w-full !bg-ink/78 sm:w-auto">Try Demo Account</a>
       </div>
     </div>
 
     <div data-dock class="relative mb-5 mt-7 flex w-full flex-col items-center gap-3 px-4 sm:mb-7 sm:mt-9 md:mb-10">
-      <dl data-r class="metrics-dock grid w-[min(100%,39rem)] grid-cols-3 gap-1 rounded-2xl border border-line-strong bg-ink-2/82 p-1.5 backdrop-blur-xl sm:rounded-full sm:p-2">
+      <dl data-r class="metrics-dock grid w-[min(100%,39rem)] grid-cols-3 gap-1 rounded-2xl border border-line-strong bg-ink-2/90 p-1.5 sm:rounded-full sm:p-2">
         <div v-for="(f, idx) in FACTS" :key="f.l" class="metric-cell relative rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-ink-3/70 sm:rounded-full sm:px-4 sm:py-2.5" :class="{ 'with-sep': idx > 0 }">
           <dt class="text-[0.65rem] leading-tight text-dim sm:text-xs">{{ f.l }}</dt>
           <dd class="num mt-1 text-base font-medium text-fg sm:text-lg md:text-xl">
@@ -149,8 +136,10 @@ watch(intro, v => v && enter?.play())
   mask-image: radial-gradient(ellipse 62% 56% at 50% 34%, #0a0b0d 15%, transparent 76%);
   opacity: 0.48;
 }
-.ring-cw { transform-origin: 500px 500px; animation: spin-cw 68s linear infinite; }
-.ring-ccw { transform-origin: 500px 500px; animation: spin-ccw 92s linear infinite; }
+.orbital-stage { opacity: 0.45; }
+.ring-cw { will-change: transform; animation: spin-cw 68s linear infinite; }
+.ring-ccw { will-change: transform; animation: spin-ccw 92s linear infinite; }
+.orbital-stage.paused .ring-cw, .orbital-stage.paused .ring-ccw { animation-play-state: paused; }
 @keyframes spin-cw { to { transform: rotate(360deg); } }
 @keyframes spin-ccw { to { transform: rotate(-360deg); } }
 

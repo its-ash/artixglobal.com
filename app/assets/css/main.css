@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 @theme {
   --color-ink: #0a0b0d;
   --color-ink-2: #101317;
@@ -78,9 +72,8 @@
     display: inline-flex; align-items: center; gap: 0.55rem;
     padding: 0.42rem 0.95rem; border-radius: 999px;
     border: 1px solid color-mix(in oklab, var(--color-gold) 28%, var(--color-line-strong));
-    background: linear-gradient(180deg, color-mix(in oklab, var(--color-ink-3) 84%, transparent), color-mix(in oklab, var(--color-ink-2) 72%, transparent));
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-ink-3) 94%, transparent), color-mix(in oklab, var(--color-ink-2) 92%, transparent));
     box-shadow: 0 1px 0 rgb(232 238 233 / 0.08) inset, 0 10px 28px -16px color-mix(in oklab, var(--color-gold) 45%, transparent);
-    backdrop-filter: blur(12px);
     font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-gold-2);
   }
   .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
@@ -91,7 +84,7 @@
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
     min-height: 3rem; max-width: 100%; padding: 0 1.45rem; border-radius: 999px; white-space: nowrap;
     font-weight: 500; font-size: 0.95rem; isolation: isolate; overflow: hidden;
-    transition: scale 160ms var(--ease-out-quart), background-color 220ms, color 220ms, border-color 220ms, box-shadow 260ms var(--ease-out-quart);
+    transition: scale 160ms var(--ease-out-quart), background-color 220ms, color 220ms, border-color 220ms;
   }
   .btn:active { scale: 0.97; }
   .btn svg { transition: translate 260ms var(--ease-out-expo); }
@@ -114,9 +107,6 @@
     .btn-gold:hover::before { transform: translateX(125%); }
     .btn-gold:hover {
       background: linear-gradient(180deg, var(--color-gold-2), color-mix(in oklab, var(--color-gold-2) 55%, var(--color-gold)));
-      box-shadow:
-        0 1px 0 rgb(232 238 233 / 0.52) inset,
-        0 16px 38px -10px color-mix(in oklab, var(--color-gold) 72%, transparent);
     }
   }
 
@@ -130,7 +120,6 @@
       border-color: color-mix(in oklab, var(--color-gold) 55%, var(--color-line-strong));
       background: color-mix(in oklab, var(--color-gold) 9%, var(--color-ink-2));
       color: var(--color-gold-2);
-      box-shadow: 0 1px 0 rgb(232 238 233 / 0.12) inset, 0 12px 28px -14px color-mix(in oklab, var(--color-gold) 32%, transparent);
     }
   }
 
@@ -145,21 +134,15 @@
       0 1px 0 rgb(232 238 233 / 0.07) inset,
       0 2px 6px -2px rgb(6 8 10 / 0.55),
       0 22px 48px -24px rgb(6 8 10 / 0.86);
-    transition: border-color 280ms var(--ease-out-quart), box-shadow 320ms var(--ease-out-quart);
+    transition: border-color 240ms var(--ease-out-quart);
   }
   .card::before {
     content: ""; position: absolute; inset-inline: 12%; top: 0; height: 1px; pointer-events: none; z-index: 2;
     background: linear-gradient(90deg, transparent, rgb(232 238 233 / 0.16), transparent);
-    opacity: 0.7; transition: opacity 280ms ease;
+    opacity: 0.7; transition: opacity 240ms ease;
   }
   @media (hover: hover) {
-    .card:hover {
-      border-color: color-mix(in oklab, var(--color-gold) 26%, var(--color-line-strong));
-      box-shadow:
-        0 1px 0 rgb(232 238 233 / 0.1) inset,
-        0 26px 56px -24px rgb(6 8 10 / 0.92),
-        0 0 0 1px color-mix(in oklab, var(--color-gold) 10%, transparent);
-    }
+    .card:hover { border-color: color-mix(in oklab, var(--color-gold) 30%, var(--color-line-strong)); }
     .card:hover::before { opacity: 1; }
   }
 
@@ -168,69 +151,53 @@
     background:
       radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-gold) 14%, transparent), transparent 58%),
       radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgb(232 238 233 / 0.06), transparent 62%);
-    transition: opacity 320ms var(--ease-out-quart);
+    transition: opacity 280ms var(--ease-out-quart);
   }
   @media (hover: hover) { .spot:hover::after { opacity: 1; } }
 
-  .beam-frame {
+  /* Lightweight 1px gradient perimeter frame — zero 62MB textures, zero @property repaints */
+  .beam-shell {
     position: relative;
-    isolation: isolate;
-  }
-  .beam-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
     padding: 1px;
-    pointer-events: none;
-    z-index: 20;
-    background: conic-gradient(
-      from var(--beam-angle),
-      transparent 0deg,
-      color-mix(in oklab, var(--color-gold) 68%, transparent) 42deg,
-      color-mix(in oklab, var(--color-red) 55%, transparent) 84deg,
-      transparent 138deg,
-      transparent 220deg,
-      color-mix(in oklab, var(--color-gold-2) 38%, transparent) 265deg,
-      transparent 320deg
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-gold) 44%, var(--color-line)),
+      var(--color-line) 36%,
+      var(--color-line) 64%,
+      color-mix(in oklab, var(--color-red) 42%, var(--color-line))
     );
-    -webkit-mask: linear-gradient(#0a0b0d 0 0) content-box, linear-gradient(#0a0b0d 0 0);
-    mask: linear-gradient(#0a0b0d 0 0) content-box, linear-gradient(#0a0b0d 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.72;
-    animation: beam-spin 9s linear infinite;
+    isolation: isolate;
+    contain: layout paint;
   }
 
   .shimmer-rule {
-    position: relative; overflow: hidden; height: 1px;
+    position: relative; overflow: hidden; height: 1px; contain: strict;
     background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
   }
   .shimmer-rule::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(90deg, transparent 0%, var(--color-gold) 45%, var(--color-red) 55%, transparent 100%);
-    transform: translateX(-100%);
+    will-change: transform, opacity;
+    transform: translate3d(-100%, 0, 0);
     animation: rule-glide 5.5s var(--ease-out-expo) infinite;
   }
+  .shimmer-rule.rev::after { animation-direction: reverse; animation-delay: -2.75s; }
 
-  .float-ambient { animation: float-y 6.5s ease-in-out infinite; }
+  .float-ambient { will-change: transform; animation: float-y 6.5s ease-in-out infinite; }
   .hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent); }
   .grain::before {
-    content: ""; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: 0.04;
+    content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.035; contain: strict;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .split-line { overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 }
 
-@keyframes beam-spin {
-  to { --beam-angle: 360deg; }
-}
-
 @keyframes rule-glide {
-  0% { transform: translateX(-100%); opacity: 0; }
+  0% { transform: translate3d(-100%, 0, 0); opacity: 0; }
   18% { opacity: 0.95; }
   82% { opacity: 0.95; }
-  100% { transform: translateX(100%); opacity: 0; }
+  100% { transform: translate3d(100%, 0, 0); opacity: 0; }
 }
 
 @keyframes float-y {
@@ -241,12 +208,8 @@
 .page-enter-active, .page-leave-active { transition: opacity 240ms var(--ease-out-quart); }
 .page-enter-from, .page-leave-to { opacity: 0; }
 
-@media (prefers-reduced-transparency: reduce) {
-  .eyebrow-pill { background: var(--color-ink-2); backdrop-filter: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .btn, .btn svg, .btn-gold::before, .card { transition-duration: 1ms; }
-  .beam-frame::after, .shimmer-rule::after, .float-ambient { animation: none; }
+  .shimmer-rule::after, .float-ambient { animation: none; }
 }

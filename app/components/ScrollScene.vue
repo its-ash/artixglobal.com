@@ -57,7 +57,7 @@ onMounted(async () => {
   } catch {
     return
   }
-  const dpr = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5)
+  const dpr = Math.min(devicePixelRatio || 1, small ? 1.15 : 1.25)
   renderer.setPixelRatio(dpr)
   el.appendChild(renderer.domElement)
 
@@ -248,7 +248,7 @@ onMounted(async () => {
   scene.add(warpStreaks)
 
   // 3. Soft cosmic dust / nebula volume puffs drifting past in deep parallax
-  const NEB_N = small ? 24 : 52
+  const NEB_N = small ? 16 : 30
   const nebPos = new Float32Array(NEB_N * 3)
   const nebSeed = new Float32Array(NEB_N * 3)
   for (let i = 0; i < NEB_N; i++) {
@@ -287,7 +287,7 @@ onMounted(async () => {
         vA = farFade * nearFade * 0.042;
         vec3 dust = vec3(0.32, 0.36, 0.40);
         vC = aSeed.y > 0.52 ? mix(dust, uNeon, 0.38) : (aSeed.y < 0.24 ? mix(dust, uRed, 0.34) : dust);
-        gl_PointSize = clamp(240.0 * aSeed.x * uDpr / dist, 16.0, 220.0);
+        gl_PointSize = clamp(180.0 * aSeed.x * uDpr / dist, 16.0, 140.0);
         gl_Position = projectionMatrix * mv;
       }
     `,

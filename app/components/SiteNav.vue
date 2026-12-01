@@ -6,7 +6,6 @@ import type { NavGroup } from '~/utils/site'
 
 const route = useRoute()
 const bar = ref<HTMLElement | null>(null)
-const prog = ref<HTMLElement | null>(null)
 const sheet = ref<HTMLElement | null>(null)
 const open = ref(-1)
 const menu = useState('menu-open', () => false)
@@ -35,7 +34,6 @@ const onKey = (e: KeyboardEvent) => {
 watch(() => route.fullPath, () => {
   open.value = -1
   menu.value = false
-  if (prog.value) prog.value.style.transform = 'scaleX(0)'
 })
 
 watch(menu, async (v) => {
@@ -52,15 +50,26 @@ watch(menu, async (v) => {
 
 onMounted(() => {
   addEventListener('keydown', onKey)
+  let wasSolid = false
+  let wasTuck = false
   st = ScrollTrigger.create({
     start: 0,
     end: 'max',
     onUpdate: (s) => {
       const el = bar.value
       if (!el) return
-      el.classList.toggle('solid', s.scroll() > 24)
-      el.classList.toggle('tuck', s.direction === 1 && s.scroll() > 320 && open.value < 0 && !menu.value && !el.matches(':focus-within'))
-      if (prog.value) prog.value.style.transform = `scaleX(${s.progress.toFixed(4)})`
+      const y = s.scroll()
+      const solid = y > 24
+      if (solid !== wasSolid) {
+        wasSolid = solid
+        el.classList.toggle('solid', solid)
+      }
+      const wantTuck = s.direction === 1 && y > 320 && open.value < 0 && !menu.value
+      const tuck = wantTuck && !el.matches(':focus-within')
+      if (tuck !== wasTuck) {
+        wasTuck = tuck
+        el.classList.toggle('tuck', tuck)
+      }
     }
   })
 })
@@ -152,7 +161,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden" aria-hidden="true">
-        <div ref="prog" class="prog-bar h-full w-full origin-left" />
+        <div class="prog-bar h-full w-full origin-left" />
       </div>
     </header>
 
@@ -246,7 +255,16 @@ onBeforeUnmount(() => {
   transform: scaleX(0);
   background: linear-gradient(90deg, var(--color-gold), var(--color-gold-2) 65%, var(--color-red));
   opacity: 0.85;
-  will-change: transform;
+}
+@supports (animation-timeline: scroll()) {
+  .prog-bar {
+    animation: nav-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes nav-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @media (prefers-reduced-transparency: reduce) { .bar.solid, .bar.open { background: var(--color-ink); backdrop-filter: none; } }
 

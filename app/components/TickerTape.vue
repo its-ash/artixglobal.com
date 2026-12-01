@@ -2,13 +2,16 @@
 import { PhCaretUp, PhCaretDown, PhPause, PhPlay } from '@phosphor-icons/vue'
 import type { Quote } from '~/composables/useFeed'
 
-const quotes = useFeed()
+const root = ref<HTMLElement | null>(null)
+const inView = useInView(root, { rootMargin: '80px' })
 const paused = ref(false)
+const active = computed(() => inView.value && !paused.value)
+const quotes = useFeed(active)
 const fmt = (q: Quote) => q.px.toLocaleString('en-US', { minimumFractionDigits: q.dp, maximumFractionDigits: q.dp })
 </script>
 
 <template>
-  <section id="ticker" class="ticker-bar relative border-y border-line bg-ink-2/75 backdrop-blur-md" aria-label="Indicative market prices">
+  <section id="ticker" ref="root" class="ticker-bar relative border-y border-line bg-ink-2/92" aria-label="Indicative market prices">
     <div class="flex items-stretch">
       <div class="z-10 flex shrink-0 items-center border-r border-line bg-ink-2/95">
         <p class="px-3 font-mono text-[0.62rem] tracking-[0.16em] text-gold-2 uppercase md:px-4 md:text-[0.68rem]">
@@ -24,7 +27,7 @@ const fmt = (q: Quote) => q.px.toLocaleString('en-US', { minimumFractionDigits: 
           <component :is="paused ? PhPlay : PhPause" :size="13" weight="fill" aria-hidden="true" />
         </button>
       </div>
-      <div class="fade relative flex-1 overflow-hidden" :class="{ paused }">
+      <div class="fade relative flex-1 overflow-hidden" :class="{ paused: paused || !inView }">
         <div class="track flex w-max">
           <ul v-for="k in 2" :key="k" class="flex shrink-0" :aria-hidden="k === 2">
             <li
