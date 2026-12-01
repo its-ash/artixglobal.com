@@ -52,27 +52,12 @@ useMotion(root, ({ reduce }, el) => {
     0 24px 60px -16px rgb(6 8 10 / 0.92),
     0 0 42px -18px color-mix(in oklab, var(--color-gold) 45%, transparent);
 }
-.tape-front::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(110deg, transparent 35%, rgb(232 238 233 / 0.28) 50%, transparent 65%);
-  will-change: transform;
-  transform: translate3d(-100%, 0, 0);
-  animation: ribbon-glint 7s var(--ease-out-expo) infinite;
-}
 .outline-text { color: transparent; -webkit-text-stroke: 1px color-mix(in oklab, var(--color-fg) 84%, transparent); }
 .sep-back { -webkit-text-stroke: 0; }
 
-@keyframes ribbon-glint {
-  0% { transform: translate3d(-100%, 0, 0); }
-  45%, 100% { transform: translate3d(100%, 0, 0); }
-}
 @media (prefers-reduced-motion: reduce) {
   [data-ta] { rotate: -5deg; }
   [data-tb] { rotate: 5deg; }
-  .tape-front::after { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) { [data-tb] { background: var(--color-ink); backdrop-filter: none; } }
 </style>

@@ -1,1 +1,0 @@
-import{n as e,t}from"./B-wv9qBe.js";import{bt as n,ft as r,jt as i,r as a}from"./Ck68xJyX.js";var o=n({__name:`forex-trading`,setup(n){let{desc:o}=e[`forex-trading`];return a({slug:`forex-trading`,title:`Forex Trading | Artix Global`,desc:o}),(e,n)=>{let a=t;return i(),r(a,{slug:`forex-trading`})}}});export{o as default};

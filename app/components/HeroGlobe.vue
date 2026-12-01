@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { NEON } from '~/utils/site'
 import { adaptiveDpr, damp } from '~/utils/gl'
 
@@ -25,9 +26,7 @@ const HUBS: [number, number][] = [
 const host = ref<HTMLElement | null>(null)
 const failed = ref(false)
 const ready = ref(false)
-const visible = useInView(host, { rootMargin: '40px' })
 let stop = () => {}
-let setRun = (_: boolean) => {}
 
 onMounted(async () => {
   const el = host.value
@@ -472,6 +471,7 @@ onMounted(async () => {
     camera.position.z = Math.max(zForH, zForW, 2.28)
     world.position.y = isNarrow ? -0.62 : -0.84
     camera.updateProjectionMatrix()
+    renderer.render(scene, camera)
   }
   const ro = new ResizeObserver(resize)
   ro.observe(el)
@@ -480,10 +480,23 @@ onMounted(async () => {
   let drag = false
   let lastX = 0
   let lastY = 0
+  let dragRot = 0
   let spinVel = 0
   let tiltOffset = 0
+  let scrollP = 0
+  let smoothP = 0
   const cv = renderer.domElement
   cv.style.touchAction = 'pan-y'
+
+  let running = false
+  let prev = 0
+  const setRun = (on: boolean) => {
+    if (on === running) return
+    running = on
+    if (on) prev = 0
+    renderer.setAnimationLoop(on ? frame : null)
+  }
+  const wake = () => { if (!document.hidden && !reduce) setRun(true) }
 
   const down = (e: PointerEvent) => {
     if (e.pointerType === 'touch') return
@@ -491,6 +504,7 @@ onMounted(async () => {
     lastX = e.clientX
     lastY = e.clientY
     cv.setPointerCapture(e.pointerId)
+    wake()
   }
   const move = (e: PointerEvent) => {
     if (!drag) return
@@ -498,9 +512,10 @@ onMounted(async () => {
     const dy = e.clientY - lastY
     lastX = e.clientX
     lastY = e.clientY
-    globe.rotation.y += dx * 0.0045
+    dragRot += dx * 0.0045
     spinVel = dx * 0.012
     tiltOffset = Math.max(-0.28, Math.min(0.28, tiltOffset + dy * 0.0025))
+    wake()
   }
   const up = () => { drag = false }
   cv.addEventListener('pointerdown', down)
@@ -508,51 +523,74 @@ onMounted(async () => {
   cv.addEventListener('pointerup', up)
   cv.addEventListener('pointercancel', up)
 
+  const st = ScrollTrigger.create({
+    trigger: el.closest('section') ?? el,
+    start: 'top top',
+    end: 'bottom top',
+    onUpdate: (s) => {
+      scrollP = s.progress
+      wake()
+    }
+  })
+
   const quality = adaptiveDpr(dpr, 1, (d) => {
     renderer.setPixelRatio(d)
     shared.uDpr.value = d
   })
-  let prev = 0
-  let t = 0
-  const frame = () => {
-    const now = performance.now()
-    const raw = prev ? (now - prev) / 1000 : 0
-    const dt = Math.min(raw, 0.05)
-    prev = now
-    quality(raw)
-    t += dt
-    if (shared.uIntro.value < 1) shared.uIntro.value = Math.min(1, shared.uIntro.value + dt / 1.8)
-    shared.uTime.value = t
 
-    if (!drag) {
-      spinVel = damp(spinVel, 0, 3.2, dt)
-      tiltOffset = damp(tiltOffset, 0, 2.4, dt)
-      globe.rotation.y += dt * 0.042 + spinVel * dt
-    }
-    globe.rotation.x = damp(globe.rotation.x, TILT_X + tiltOffset, 4.5, dt)
+  const applyAndRender = () => {
+    shared.uTime.value = smoothP * 9
+    globe.rotation.y = INIT_Y + smoothP * 0.9 + dragRot
+    globe.rotation.x = TILT_X + tiltOffset
     const introEase = 1 - Math.pow(1 - shared.uIntro.value, 3)
     world.scale.setScalar(0.92 + 0.08 * introEase)
     renderer.render(scene, camera)
   }
 
-  let running = false
-  setRun = (on: boolean) => {
-    if (on === running) return
-    running = on
-    if (on) prev = 0
-    renderer.setAnimationLoop(on ? frame : null)
+  function frame() {
+    const now = performance.now()
+    const raw = prev ? (now - prev) / 1000 : 0
+    const dt = Math.min(raw, 0.05)
+    prev = now
+    quality(raw)
+
+    if (shared.uIntro.value < 1) shared.uIntro.value = Math.min(1, shared.uIntro.value + dt / 1.4)
+    smoothP = damp(smoothP, scrollP, 7, dt)
+
+    if (!drag) {
+      spinVel = damp(spinVel, 0, 4.5, dt)
+      tiltOffset = damp(tiltOffset, 0, 3.6, dt)
+      dragRot += spinVel * dt
+    }
+    applyAndRender()
+
+    const settled =
+      !drag &&
+      shared.uIntro.value >= 1 &&
+      Math.abs(scrollP - smoothP) < 0.0002 &&
+      Math.abs(spinVel) < 0.001 &&
+      Math.abs(tiltOffset) < 0.001
+    if (settled) {
+      smoothP = scrollP
+      spinVel = 0
+      tiltOffset = 0
+      applyAndRender()
+      setRun(false)
+    }
   }
-  const vis = () => setRun(!document.hidden && visible.value)
+
+  const vis = () => { if (document.hidden) setRun(false) }
   document.addEventListener('visibilitychange', vis)
 
   if (reduce) {
-    frame()
-    setRun = () => {}
-  } else vis()
+    shared.uIntro.value = 1
+    applyAndRender()
+  } else wake()
   ready.value = true
 
   stop = () => {
-    renderer.setAnimationLoop(null)
+    setRun(false)
+    st.kill()
     document.removeEventListener('visibilitychange', vis)
     cv.removeEventListener('pointerdown', down)
     cv.removeEventListener('pointermove', move)
@@ -570,7 +608,6 @@ onMounted(async () => {
   }
 })
 
-watch(visible, v => setRun(v && !document.hidden))
 onBeforeUnmount(() => stop())
 </script>
 

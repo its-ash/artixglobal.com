@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { NEON, NEON_RED } from '~/utils/site'
 import { damp } from '~/utils/gl'
 
 const host = ref<HTMLElement | null>(null)
-const visible = useInView(host, { rootMargin: '40px' })
-let run = (_: boolean) => {}
 let stop = () => {}
 
 onMounted(async () => {
@@ -19,8 +18,7 @@ onMounted(async () => {
   } catch {
     return
   }
-  const dpr = 1
-  renderer.setPixelRatio(dpr)
+  renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 0)
   el.appendChild(renderer.domElement)
 
@@ -34,9 +32,10 @@ onMounted(async () => {
   geo.rotateX(-Math.PI / 2)
   const SIZE = small ? 3.2 : 2.9
   const u = {
-    uTime: { value: 0 }, uM: { value: new THREE.Vector2() },
+    uTime: { value: 4 },
     uSize: { value: SIZE },
-    uNeon: { value: new THREE.Color(NEON) }, uRed: { value: new THREE.Color(NEON_RED) }
+    uNeon: { value: new THREE.Color(NEON) },
+    uRed: { value: new THREE.Color(NEON_RED) }
   }
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
@@ -44,12 +43,11 @@ onMounted(async () => {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     vertexShader: `
-      uniform float uTime, uSize; uniform vec2 uM;
+      uniform float uTime, uSize;
       uniform vec3 uNeon, uRed;
       varying vec3 vC; varying float vA;
       float wave(vec2 p, float t){
-        return sin(p.x*.45 + t*.8)*.55 + sin(p.x*1.1 - p.y*.6 + t*1.3)*.22
-          + cos(p.y*.8 + t*.6)*.3 + sin(length(p - vec2(uM.x*6., 2.))*1.4 - t*2.)*.12;
+        return sin(p.x*.45 + t*.8)*.55 + sin(p.x*1.1 - p.y*.6 + t*1.3)*.22 + cos(p.y*.8 + t*.6)*.3;
       }
       void main(){
         vec3 p = position;
@@ -73,14 +71,15 @@ onMounted(async () => {
   const pts = new THREE.Points(geo, mat)
   scene.add(pts)
 
-  const m = { x: 0, y: 0, tx: 0, ty: 0 }
-  let listening = false
-  const onMove = (e: PointerEvent) => { m.tx = e.clientX / innerWidth - 0.5; m.ty = e.clientY / innerHeight - 0.5 }
-  const setMove = (on: boolean) => {
-    if (on === listening) return
-    listening = on
-    if (on) addEventListener('pointermove', onMove, { passive: true })
-    else removeEventListener('pointermove', onMove)
+  let raf = 0
+  let prev = 0
+  let t = 4
+  let targetT = 4
+
+  const draw = (val: number) => {
+    u.uTime.value = val
+    pts.rotation.y = (val - 4) * 0.045
+    renderer.render(scene, cam)
   }
 
   const resize = () => {
@@ -89,49 +88,48 @@ onMounted(async () => {
     renderer.setSize(w, h, false)
     cam.aspect = w / h
     cam.updateProjectionMatrix()
-    if (!raf) renderer.render(scene, cam)
+    draw(t)
   }
 
-  let raf = 0
-  let prev = 0
-  let t = 4
-  const MIN_STEP = 1000 / 40
-  const frame = (now: number) => {
-    raf = requestAnimationFrame(frame)
-    if (prev && now - prev < MIN_STEP) return
+  const step = (now: number) => {
     const dt = Math.min((now - (prev || now)) / 1000, 0.05)
     prev = now
-    t += dt
-    m.x = damp(m.x, m.tx, 2.45, dt)
-    m.y = damp(m.y, m.ty, 2.45, dt)
-    u.uTime.value = t
-    u.uM.value.set(m.x, m.y)
-    pts.rotation.y = m.x * 0.18
-    cam.position.y = 3.4 - m.y * 0.8
-    cam.lookAt(0, 0, -2)
-    renderer.render(scene, cam)
+    t = damp(t, targetT, 7, dt)
+    draw(t)
+    if (Math.abs(targetT - t) < 0.0015) {
+      t = targetT
+      draw(t)
+      raf = 0
+      return
+    }
+    raf = requestAnimationFrame(step)
   }
+
+  const wake = () => {
+    if (reduce || document.hidden || raf) return
+    prev = 0
+    raf = requestAnimationFrame(step)
+  }
+
+  const st = ScrollTrigger.create({
+    trigger: el.closest('section') ?? el,
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: (s) => {
+      targetT = 4 + s.progress * 7.5
+      wake()
+    }
+  })
+
   const ro = new ResizeObserver(resize)
   ro.observe(el)
   resize()
-
-  run = (on: boolean) => {
-    if (reduce) return
-    setMove(on)
-    if (on && !raf) { prev = 0; raf = requestAnimationFrame(frame) }
-    if (!on && raf) { cancelAnimationFrame(raf); raf = 0 }
-  }
-  const vis = () => run(!document.hidden && visible.value)
-  document.addEventListener('visibilitychange', vis)
-  vis()
-  renderer.render(scene, cam)
   el.classList.add('on')
 
   stop = () => {
-    run(false)
+    if (raf) cancelAnimationFrame(raf)
+    st.kill()
     ro.disconnect()
-    setMove(false)
-    document.removeEventListener('visibilitychange', vis)
     geo.dispose()
     mat.dispose()
     renderer.dispose()
@@ -140,7 +138,6 @@ onMounted(async () => {
   }
 })
 
-watch(visible, v => run(v && !document.hidden))
 onBeforeUnmount(() => stop())
 </script>
 

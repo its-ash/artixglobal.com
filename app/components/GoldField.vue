@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { damp } from '~/utils/gl'
 
 const SCALE = 0.5
 
 const host = ref<HTMLCanvasElement | null>(null)
-const visible = useInView(host as Ref<HTMLElement | null>, { rootMargin: '100px' })
-let run = (_: boolean) => {}
 let stop = () => {}
 
 const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'
 const FS = `
 precision mediump float;
-uniform vec2 uRes; uniform float uT; uniform vec2 uM;
+uniform vec2 uRes; uniform float uT;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
   return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1.)), f.x), f.y); }
@@ -21,7 +20,7 @@ void main(){
   vec2 p = (gl_FragCoord.xy - .5*uRes)/uRes.y;
   float t = uT*.06;
   vec2 q = vec2(fbm(p*1.6 + t), fbm(p*1.6 - t + 4.3));
-  vec2 r = vec2(fbm(p*2. + q*2.2 + vec2(1.7, 9.2) + t*1.4 + uM*.4), fbm(p*2. + q*2.2 + vec2(8.3, 2.8) - t));
+  vec2 r = vec2(fbm(p*2. + q*2.2 + vec2(1.7, 9.2) + t*1.4), fbm(p*2. + q*2.2 + vec2(8.3, 2.8) - t));
   float f = fbm(p*1.8 + r*2.4);
   float ridge = pow(1. - abs(f*2. - 1.), 6.);
   vec3 ink = vec3(.039, .043, .051);
@@ -61,57 +60,68 @@ onMounted(() => {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   const uRes = gl.getUniformLocation(pr, 'uRes')
   const uT = gl.getUniformLocation(pr, 'uT')
-  const uM = gl.getUniformLocation(pr, 'uM')
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const m = { x: 0, y: 0, tx: 0, ty: 0 }
+  let time = 12
+  let targetTime = 12
+  let raf = 0
+  let last = 0
+
+  const draw = (t: number) => {
+    gl.uniform1f(uT, t)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+
   const resize = () => {
     cv.width = Math.max(1, Math.round(cv.clientWidth * SCALE))
     cv.height = Math.max(1, Math.round(cv.clientHeight * SCALE))
     gl.viewport(0, 0, cv.width, cv.height)
     gl.uniform2f(uRes, cv.width, cv.height)
-    if (!raf) draw(time)
+    draw(time)
   }
-  const onMove = (e: PointerEvent) => { m.tx = e.clientX / innerWidth - 0.5; m.ty = e.clientY / innerHeight - 0.5 }
-  let time = 12
-  let raf = 0
-  let last = 0
-  const draw = (t: number, dt = 0) => {
-    m.x = damp(m.x, m.tx, 2.45, dt)
-    m.y = damp(m.y, m.ty, 2.45, dt)
-    gl.uniform1f(uT, t)
-    gl.uniform2f(uM, m.x, -m.y)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-  }
+
   const loop = (now: number) => {
     const dt = Math.min(now - (last || now), 50) / 1000
-    time += dt
     last = now
-    draw(time, dt)
+    time = damp(time, targetTime, 7, dt)
+    draw(time)
+    if (Math.abs(targetTime - time) < 0.002) {
+      time = targetTime
+      draw(time)
+      raf = 0
+      return
+    }
     raf = requestAnimationFrame(loop)
   }
+
+  const wake = () => {
+    if (reduce || document.hidden || raf) return
+    last = 0
+    raf = requestAnimationFrame(loop)
+  }
+
+  const st = ScrollTrigger.create({
+    trigger: cv.closest('section') ?? cv,
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: (s) => {
+      targetTime = 12 + s.progress * 10
+      wake()
+    }
+  })
+
   const ro = new ResizeObserver(resize)
   ro.observe(cv)
-  addEventListener('pointermove', onMove, { passive: true })
+  resize()
 
-  run = (on: boolean) => {
-    if (reduce) return
-    if (on && !raf) { last = 0; raf = requestAnimationFrame(loop) }
-    if (!on && raf) { cancelAnimationFrame(raf); raf = 0 }
-  }
-  const vis = () => run(!document.hidden && visible.value)
-  document.addEventListener('visibilitychange', vis)
-  vis()
   stop = () => {
-    run(false)
+    if (raf) cancelAnimationFrame(raf)
+    st.kill()
     ro.disconnect()
-    removeEventListener('pointermove', onMove)
-    document.removeEventListener('visibilitychange', vis)
     gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
 })
 
-watch(visible, v => run(v && !document.hidden))
 onBeforeUnmount(() => stop())
 </script>
 

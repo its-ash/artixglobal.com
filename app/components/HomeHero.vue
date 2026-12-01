@@ -5,7 +5,6 @@ import { PhArrowRight, PhCaretDown } from '@phosphor-icons/vue'
 
 const root = ref<HTMLElement | null>(null)
 const intro = useState('intro', () => false)
-const inView = useInView(root, { rootMargin: '60px' })
 
 const FACTS = [
   { v: '0.0', u: 'pips', l: 'Raw spreads from', anim: { from: 1.8, to: 0.0, fmt: (n: number) => n.toFixed(1) } },
@@ -55,6 +54,8 @@ useMotion(root, ({ reduce }, el) => {
     .to(q('[data-copy]'), { yPercent: -28, autoAlpha: 0, ease: 'none' }, 0)
     .to(q('[data-g]'), { yPercent: -34, scale: 1.38, ease: 'none' }, 0)
     .to(q('[data-rings]'), { yPercent: -18, scale: 1.18, autoAlpha: 0, ease: 'none' }, 0)
+    .to(q('.ring-cw'), { rotate: 32, ease: 'none' }, 0)
+    .to(q('.ring-ccw'), { rotate: -26, ease: 'none' }, 0)
     .to(q('[data-v]'), { yPercent: -55, autoAlpha: 0, ease: 'none' }, 0)
     .to(q('[data-dock]'), { yPercent: -18, autoAlpha: 0, ease: 'none' }, 0)
     .to(q('[data-cue]'), { autoAlpha: 0, y: 12, ease: 'none' }, 0)
@@ -70,7 +71,7 @@ watch(intro, v => v && enter?.play())
       <div class="glow-a absolute inset-x-0 top-[14%] mx-auto h-[72svh] w-[min(125vw,96rem)]" />
       <div class="glow-flare absolute -right-[10%] bottom-[-8%] h-[42svh] w-[62vw]" />
       <div class="grid-bg absolute inset-0" />
-      <div data-rings class="orbital-stage pointer-events-none absolute left-1/2 top-[68%] size-[min(120vw,70rem)] -translate-x-1/2 -translate-y-1/2" :class="{ paused: !inView }">
+      <div data-rings class="orbital-stage pointer-events-none absolute left-1/2 top-[68%] size-[min(120vw,70rem)] -translate-x-1/2 -translate-y-1/2">
         <div class="ring-cw absolute inset-[10%] rounded-full border border-dashed border-gold/22">
           <span class="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-gold" />
           <span class="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-gold-2" />
@@ -144,11 +145,7 @@ watch(intro, v => v && enter?.play())
   opacity: 0.48;
 }
 .orbital-stage { opacity: 0.45; }
-.ring-cw { will-change: transform; animation: spin-cw 68s linear infinite; }
-.ring-ccw { will-change: transform; animation: spin-ccw 92s linear infinite; }
-.orbital-stage.paused .ring-cw, .orbital-stage.paused .ring-ccw { animation-play-state: paused; }
-@keyframes spin-cw { to { transform: rotate(360deg); } }
-@keyframes spin-ccw { to { transform: rotate(-360deg); } }
+.ring-cw, .ring-ccw { will-change: transform; }
 
 .brand {
   font-family: var(--font-brand);
@@ -179,17 +176,8 @@ watch(intro, v => v && enter?.play())
   background: var(--color-line);
   pointer-events: none;
 }
-.cue-icon { animation: cue-bob 2.2s var(--ease-out-quart) infinite; }
-@keyframes cue-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
-}
-
 .vtext { writing-mode: vertical-rl; rotate: 180deg; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-dim); white-space: nowrap; }
 .vtext.right { rotate: none; }
 
 @media (prefers-reduced-transparency: reduce) { .metrics-dock { background: var(--color-ink-2); backdrop-filter: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .ring-cw, .ring-ccw, .cue-icon { animation: none; }
-}
 </style>

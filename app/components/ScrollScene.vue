@@ -388,13 +388,29 @@ onMounted(async () => {
   resize()
   addEventListener('resize', resize)
 
-  const st = { p: 0, sp: 0, spin: 0, mx: 0, my: 0 }
-  const page = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => { st.p = s.progress } })
-  const onMove = (e: PointerEvent) => { st.mx = e.clientX / innerWidth - 0.5; st.my = e.clientY / innerHeight - 0.5 }
-  addEventListener('pointermove', onMove, { passive: true })
-
+  const st = { p: 0, sp: 0, spin: 0, targetSpin: 0 }
+  let running = false
+  let fresh = true
+  let curFov = 50
   let cur = 0
   let morph: gsap.core.Tween | null = null
+
+  const run = (on: boolean) => {
+    if (on === running) return
+    running = on
+    if (on) { fresh = true; gsap.ticker.add(frame) } else gsap.ticker.remove(frame)
+  }
+  const wake = () => { if (!document.hidden && !reduce) run(true) }
+
+  const page = ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (s) => {
+      st.p = s.progress
+      wake()
+    }
+  })
+
   const go = (n: number) => {
     if (n === cur) return
     u.uFrom.value = cur
@@ -402,7 +418,14 @@ onMounted(async () => {
     u.uMix.value = 0
     cur = n
     morph?.kill()
-    morph = gsap.to(u.uMix, { value: 1, duration: reduce ? 0.01 : 2.2, ease: 'power2.inOut', onComplete: () => reduce && renderer.render(scene, cam) })
+    wake()
+    morph = gsap.to(u.uMix, {
+      value: 1,
+      duration: reduce ? 0.01 : 1.6,
+      ease: 'power2.inOut',
+      onUpdate: () => { if (!running && !reduce) wake() },
+      onComplete: () => { if (reduce) renderer.render(scene, cam) }
+    })
   }
   let triggers: ScrollTrigger[] = []
   const scan = () => {
@@ -410,7 +433,12 @@ onMounted(async () => {
     triggers = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]')).map(s => ScrollTrigger.create({
       trigger: s, start: 'top 55%', end: 'bottom 55%',
       onToggle: x => x.isActive && go(Number(s.dataset.scene)),
-      onUpdate: x => { if (s.dataset.spin) st.spin = x.progress * Math.PI * 1.2 }
+      onUpdate: x => {
+        if (s.dataset.spin) {
+          st.targetSpin = x.progress * Math.PI * 1.2
+          wake()
+        }
+      }
     }))
     ScrollTrigger.sort()
     ScrollTrigger.refresh()
@@ -424,60 +452,58 @@ onMounted(async () => {
     u.uSize.value = SIZE * d
   })
 
-  let t = 0
-  let travel = 0
-  let fresh = true
-  let curFov = 50
-  const sm = { x: 0, y: 0 }
-  const frame = (_time: number, deltaMs: number) => {
+  function frame(_time: number, deltaMs: number) {
     const raw = fresh ? 0 : deltaMs / 1000
     fresh = false
     const dt = Math.min(raw, 0.05)
     quality(raw)
-    t += dt
-    st.sp = damp(st.sp, st.p, 5, dt)
-    sm.x = damp(sm.x, st.mx, 3, dt)
-    sm.y = damp(sm.y, st.my, 3, dt)
+    st.sp = damp(st.sp, st.p, 6.5, dt)
+    st.spin = damp(st.spin, st.targetSpin, 6.5, dt)
 
     const rawVel = ((nuxt.$lenis as { velocity?: number } | null)?.velocity ?? 0) / 36
     const vel = Math.max(-1.4, Math.min(1.4, rawVel))
-    shared.uVel.value = damp(shared.uVel.value, vel, 5.5, dt)
-    shared.uTime.value = t
+    shared.uVel.value = damp(shared.uVel.value, vel, 7, dt)
 
-    // Continuous calm forward spaceflight + smooth surge when scrolling
-    travel += dt * (1.85 + shared.uVel.value * 13.5)
-    shared.uTravel.value = travel
+    // Scroll-only deep-space progression (completely still when scrolling is idle)
+    shared.uTravel.value = st.sp * 58
+    shared.uTime.value = st.sp * 14
 
-    // Gentle camera banking & dynamic warp FOV so flight feels physical
     const targetFov = 50 + Math.min(7, Math.abs(shared.uVel.value) * 5.2)
-    curFov = damp(curFov, targetFov, 4, dt)
+    curFov = damp(curFov, targetFov, 6, dt)
     if (Math.abs(cam.fov - curFov) > 0.02) {
       cam.fov = curFov
       cam.updateProjectionMatrix()
     }
-    cam.position.x = damp(cam.position.x, sm.x * 1.15 + Math.sin(t * 0.18) * 0.22, 2.5, dt)
-    cam.position.y = damp(cam.position.y, -sm.y * 0.85 + Math.cos(t * 0.14) * 0.16, 2.5, dt)
-    cam.position.z = baseZ
-    cam.lookAt(sm.x * 0.35, -sm.y * 0.25, -18)
-    cam.rotation.z += -sm.x * 0.045
+    cam.position.set(0, 0, baseZ)
+    cam.lookAt(0, 0, -18)
 
-    // Morphing formation glides gently in the space corridor
-    group.rotation.y = st.sp * Math.PI * 2 + st.spin + t * 0.03 + sm.x * 0.22
-    group.rotation.x = Math.sin(st.sp * Math.PI * 3) * 0.22 + sm.y * 0.14
+    group.rotation.y = st.sp * Math.PI * 2 + st.spin
+    group.rotation.x = Math.sin(st.sp * Math.PI * 3) * 0.22
     group.position.y = Math.sin(st.sp * Math.PI * 2) * 0.55
 
     renderer.render(scene, cam)
+
+    const settled =
+      Math.abs(st.p - st.sp) < 0.00015 &&
+      Math.abs(st.targetSpin - st.spin) < 0.0005 &&
+      Math.abs(shared.uVel.value) < 0.002 &&
+      Math.abs(curFov - 50) < 0.03 &&
+      !morph?.isActive()
+    if (settled) {
+      st.sp = st.p
+      st.spin = st.targetSpin
+      shared.uVel.value = 0
+      if (cam.fov !== 50) { cam.fov = 50; cam.updateProjectionMatrix() }
+      renderer.render(scene, cam)
+      run(false)
+    }
   }
 
-  let running = false
-  const run = (on: boolean) => {
-    if (on === running) return
-    running = on
-    if (on) { fresh = true; gsap.ticker.add(frame) } else gsap.ticker.remove(frame)
-  }
-  const vis = () => run(!document.hidden && !reduce)
+  const vis = () => { if (document.hidden) run(false) }
   document.addEventListener('visibilitychange', vis)
-  vis()
+  const onResizeRender = () => { resize(); renderer.render(scene, cam) }
+  removeEventListener('resize', resize)
+  addEventListener('resize', onResizeRender)
   renderer.render(scene, cam)
   el.classList.add('on')
 
@@ -487,8 +513,7 @@ onMounted(async () => {
     triggers.forEach(x => x.kill())
     page.kill()
     morph?.kill()
-    removeEventListener('resize', resize)
-    removeEventListener('pointermove', onMove)
+    removeEventListener('resize', onResizeRender)
     document.removeEventListener('visibilitychange', vis)
     starGeo.dispose()
     starMat.dispose()

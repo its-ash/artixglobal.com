@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PhArrowUpRight, PhDesktop, PhDeviceMobile } from '@phosphor-icons/vue'
 import BrandNtrader from '~/components/icons/BrandNtrader.vue'
 import BrandChrome from '~/components/icons/BrandChrome.vue'
@@ -9,34 +8,19 @@ import type { DlIcon } from '~/utils/site'
 
 const ICON: Record<DlIcon, Component> = { desktop: PhDesktop, web: BrandChrome, mobile: PhDeviceMobile }
 const CAPS = ['FIX API Bridge', 'Integrated CRM', 'Multi-Device Sync']
-const CYCLE = 2.2
 
 const root = ref<HTMLElement | null>(null)
-const live = ref(-1)
 
 const local = (href: string) => href.startsWith('/')
 const label = (o: { label: string, href: string }) => `nTrader for ${o.label}${local(o.href) ? '' : ' (opens in a new tab)'}`
 
-useMotion(root, ({ reduce, fine }, el) => {
+useMotion(root, ({ reduce }, el) => {
   if (reduce) return
   const q = gsap.utils.selector(el)
   gsap.from(q('[data-up]'), { y: 28, autoAlpha: 0, stagger: 0.08, duration: 0.95, scrollTrigger: { trigger: el, start: 'top 75%', once: true } })
   gsap.from(q('.p-card'), { y: 64, scale: 0.96, autoAlpha: 0, duration: 1.15, ease: 'expo.out', scrollTrigger: { trigger: q('.p-card')[0], start: 'top 86%', once: true } })
   gsap.from(q('.p-opt'), { y: 32, scale: 0.96, autoAlpha: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: q('.p-card')[0], start: 'top 72%', once: true } })
   gsap.fromTo(q('[data-ghost]'), { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
-
-  let loop: gsap.core.Tween | undefined
-  const next = () => {
-    live.value = (live.value + 1) % NTRADER.opts.length
-    loop = gsap.delayedCall(CYCLE, next)
-  }
-  const run = (on: boolean) => {
-    loop?.kill()
-    live.value = -1
-    if (on) loop = gsap.delayedCall(0.6, next)
-  }
-  const auto = fine ? undefined : ScrollTrigger.create({ trigger: q('.p-card')[0], start: 'top 70%', end: 'bottom 30%', onToggle: s => run(s.isActive) })
-  return () => { loop?.kill(); auto?.kill(); live.value = -1 }
 })
 </script>
 
@@ -85,14 +69,13 @@ useMotion(root, ({ reduce, fine }, el) => {
           <div class="shimmer-rule my-6 sm:my-8 lg:my-10" />
 
           <ul class="grid w-full gap-3 sm:grid-cols-3 sm:gap-4">
-            <li v-for="(o, i) in NTRADER.opts" :key="o.id" class="p-opt min-w-0">
+            <li v-for="o in NTRADER.opts" :key="o.id" class="p-opt min-w-0">
               <NuxtLink
                 :to="o.href"
                 :external="!local(o.href)"
                 :target="local(o.href) ? undefined : '_blank'"
                 :rel="local(o.href) ? undefined : 'noopener noreferrer'"
                 class="dl relative isolate flex h-full items-center gap-3.5 overflow-hidden rounded-[1.15rem] border border-line-strong bg-ink/88 p-4 text-left sm:min-h-[14.5rem] sm:flex-col sm:items-start sm:justify-between sm:gap-4 sm:rounded-[1.3rem] sm:p-6"
-                :data-live="live === i || undefined"
                 :aria-label="label(o)"
               >
                 <span class="dl-glow pointer-events-none absolute inset-0 -z-[1]" aria-hidden="true" />
