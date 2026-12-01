@@ -68,30 +68,29 @@ watch(intro, v => v && enter?.play())
 <template>
   <section ref="root" data-scene="0" class="hero relative isolate flex min-h-[100svh] min-h-[100dvh] flex-col items-center overflow-hidden pt-[calc(4rem+env(safe-area-inset-top,0px))] text-center md:pt-[calc(4.5rem+env(safe-area-inset-top,0px))]" aria-labelledby="hero-h">
     <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <div class="glow-a absolute inset-x-0 top-[14%] mx-auto h-[72svh] w-[min(125vw,96rem)]" />
-      <div class="glow-flare absolute -right-[10%] bottom-[-8%] h-[42svh] w-[62vw]" />
+      <div class="glow-a absolute left-1/2 top-[16%] size-[86vmax] -translate-x-1/2 rounded-full" />
+      <div class="glow-b absolute left-1/2 top-[48%] size-[74vmax] -translate-x-1/2 rounded-full" />
       <div class="grid-bg absolute inset-0" />
-      <div data-rings class="orbital-stage pointer-events-none absolute left-1/2 top-[68%] size-[min(120vw,70rem)] -translate-x-1/2 -translate-y-1/2">
-        <div class="ring-cw absolute inset-[10%] rounded-full border border-dashed border-gold/22">
+      <div data-rings class="orbital-stage pointer-events-none absolute left-1/2 top-[52%] size-[min(115vw,64rem)] -translate-x-1/2 -translate-y-1/2">
+        <div class="ring-cw absolute inset-[14%] rounded-full border border-dashed border-gold/25">
           <span class="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-gold" />
-          <span class="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-gold-2" />
+          <span class="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-red-2" />
         </div>
-        <div class="ring-ccw absolute inset-[2%] rounded-full border border-dashed border-line-strong/45">
+        <div class="ring-ccw absolute inset-[5%] rounded-full border border-dashed border-line-strong/60">
           <span class="absolute left-0 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-2" />
-          <span class="absolute right-0 top-1/2 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-gold" />
+          <span class="absolute right-0 top-1/2 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-red" />
         </div>
       </div>
     </div>
 
-    <div data-g class="absolute inset-x-0 bottom-0 top-[34%] -z-[5] mx-auto md:top-[28%]">
-      <ClientOnly><HeroGlobe /></ClientOnly>
+    <div data-g class="absolute inset-x-0 top-[50%] -z-[5] mx-auto h-[68svh] md:top-[26%] md:h-[100svh]">
+      <ClientOnly><HeroSaturn /></ClientOnly>
     </div>
-    <div class="hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 -z-[4] h-32 sm:h-40" aria-hidden="true" />
 
     <p data-v class="vtext pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 lg:block xl:left-8" aria-hidden="true">Forex · Metals · Commodities · Stocks · Indices · Crypto</p>
     <p data-v class="vtext right pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 lg:block xl:right-8" aria-hidden="true">Scroll to explore</p>
 
-    <div data-copy class="wrap pointer-events-none relative flex flex-1 flex-col items-center pt-[3.5svh] sm:pt-[5.5svh] md:pt-[7.5svh] [&_a]:pointer-events-auto">
+    <div data-copy class="wrap pointer-events-none relative flex flex-1 flex-col items-center pt-[4svh] sm:pt-[7svh] md:pt-[10.5svh] [&_a]:pointer-events-auto">
       <p data-k class="eyebrow-pill">
         <span class="size-1.5 shrink-0 rotate-45 bg-gold" aria-hidden="true" />
         Forex and CFD broker on nTrader
@@ -127,16 +126,10 @@ watch(intro, v => v && enter?.play())
 
 <style scoped>
 .glow-a {
-  background:
-    radial-gradient(ellipse 38% 34% at 50% 42%, color-mix(in oklab, var(--color-gold-2) 26%, transparent), transparent 68%),
-    radial-gradient(ellipse 68% 58% at 50% 56%, color-mix(in oklab, var(--color-gold) 18%, transparent), transparent 76%);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-gold) 10%, transparent), color-mix(in oklab, var(--color-gold) 2.5%, transparent) 48%, transparent 72%);
 }
-.glow-flare {
-  background: radial-gradient(ellipse 75% 42% at 62% 62%, color-mix(in oklab, var(--color-gold) 24%, transparent), transparent 72%);
-  transform: rotate(-18deg);
-}
-.hero-bottom-fade {
-  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-ink) 72%, transparent) 62%, var(--color-ink));
+.glow-b {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-red) 7%, transparent), transparent 68%);
 }
 .grid-bg {
   background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);

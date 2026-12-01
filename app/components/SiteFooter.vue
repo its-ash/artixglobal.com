@@ -51,6 +51,7 @@ const company = NAV.find(g => g.label === 'Company')!.links
       </div>
       <div class="mt-7 flex flex-col items-center gap-2.5 text-center text-xs text-dim sm:mt-8 sm:gap-3">
         <p>© {{ year }} Artix Global. All rights reserved.</p>
+        <p>Saturn textures: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer" class="hover:text-mute hover:underline">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="hover:text-mute hover:underline">CC BY 4.0</a></p>
         <a :href="SIGNUP" class="group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-gold/25 bg-gold/10 px-4 text-gold-2 transition-colors hover:border-gold hover:bg-gold hover:text-on-gold">
           Open an account
           <PhArrowUpRight :size="14" weight="bold" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
