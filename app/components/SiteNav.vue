@@ -6,6 +6,7 @@ import type { NavGroup } from '~/utils/site'
 
 const route = useRoute()
 const bar = ref<HTMLElement | null>(null)
+const prog = ref<HTMLElement | null>(null)
 const sheet = ref<HTMLElement | null>(null)
 const open = ref(-1)
 const menu = useState('menu-open', () => false)
@@ -34,6 +35,7 @@ const onKey = (e: KeyboardEvent) => {
 watch(() => route.fullPath, () => {
   open.value = -1
   menu.value = false
+  if (prog.value) prog.value.style.transform = 'scaleX(0)'
 })
 
 watch(menu, async (v) => {
@@ -45,7 +47,7 @@ watch(menu, async (v) => {
   await nextTick()
   if (!sheet.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const q = gsap.utils.selector(sheet.value)
-  gsap.fromTo(q('[data-m]'), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, stagger: 0.035, ease: 'expo.out', delay: 0.04 })
+  gsap.fromTo(q('[data-m]'), { yPercent: 32, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, stagger: 0.035, ease: 'expo.out', delay: 0.04 })
 })
 
 onMounted(() => {
@@ -58,6 +60,7 @@ onMounted(() => {
       if (!el) return
       el.classList.toggle('solid', s.scroll() > 24)
       el.classList.toggle('tuck', s.direction === 1 && s.scroll() > 320 && open.value < 0 && !menu.value && !el.matches(':focus-within'))
+      if (prog.value) prog.value.style.transform = `scaleX(${s.progress.toFixed(4)})`
     }
   })
 })
@@ -79,54 +82,51 @@ onBeforeUnmount(() => {
           <BrandLogo class="h-8 sm:h-9 md:h-10" />
         </NuxtLink>
 
-        <nav class="ml-6 hidden h-full items-stretch lg:flex" aria-label="Main">
+        <nav class="ml-5 hidden h-full items-center gap-1 lg:flex" aria-label="Main">
           <div
             v-for="(g, i) in NAV"
             :key="g.label"
-            class="relative flex"
+            class="relative flex h-full items-center"
             @mouseenter="g.links.length > 1 ? enter(i) : (open = -1)"
             @focusout="onGroupFocusOut($event, i)"
           >
             <NuxtLink
               v-if="g.links.length === 1"
               :to="g.links[0]!.href"
-              class="flex items-center gap-1.5 px-3.5 text-[0.9rem] transition-colors"
-              :class="hasCurrent(g) ? 'font-medium text-fg' : 'text-mute hover:text-fg'"
+              class="flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-[0.9rem] transition-colors duration-200"
+              :class="hasCurrent(g) ? 'border-gold/30 bg-gold/10 font-medium text-gold-2' : 'border-transparent text-mute hover:bg-ink-3/70 hover:text-fg'"
               :aria-current="isCurrent(g.links[0]!.href) ? 'page' : undefined"
             >
-              <span v-if="hasCurrent(g)" class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
               {{ g.label }}
             </NuxtLink>
             <template v-else>
               <button
                 type="button"
-                class="flex items-center gap-1.5 px-3.5 text-[0.9rem] transition-colors"
-                :class="open === i || hasCurrent(g) ? 'font-medium text-fg' : 'text-mute hover:text-fg'"
+                class="flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-[0.9rem] transition-colors duration-200"
+                :class="open === i || hasCurrent(g) ? 'border-gold/30 bg-gold/10 font-medium text-gold-2' : 'border-transparent text-mute hover:bg-ink-3/70 hover:text-fg'"
                 :aria-expanded="open === i"
                 :aria-controls="`dd-${i}`"
                 @click="open = open === i ? -1 : i"
               >
-                <span v-if="hasCurrent(g)" class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
                 {{ g.label }}
                 <PhCaretDown :size="12" weight="bold" class="transition-transform duration-200" :class="{ 'rotate-180': open === i }" aria-hidden="true" />
               </button>
               <Transition name="dd">
                 <div v-show="open === i" :id="`dd-${i}`" class="absolute left-0 top-full pt-2" @mouseenter="enter(i)">
-                  <ul class="card grid min-w-[19rem] gap-1 p-2 shadow-2xl shadow-black/60" :class="{ 'min-w-[34rem] grid-cols-2': g.links.length > 4 }">
+                  <ul class="card grid min-w-[20rem] gap-1.5 bg-ink-2/95 p-2.5 backdrop-blur-xl" :class="{ 'min-w-[35rem] grid-cols-2': g.links.length > 4 }">
                     <li v-for="l in g.links" :key="l.href">
                       <NuxtLink
                         :to="l.href"
                         :aria-current="isCurrent(l.href) ? 'page' : undefined"
-                        class="group flex min-h-11 flex-col justify-center rounded-xl border px-3.5 py-2.5 transition-colors"
-                        :class="isCurrent(l.href) ? 'border-gold/30 bg-ink-3 text-fg' : 'border-transparent hover:bg-ink-3'"
+                        class="group flex min-h-12 flex-col justify-center rounded-[0.85rem] border px-3.5 py-2.5 transition-colors duration-200"
+                        :class="isCurrent(l.href) ? 'border-gold/35 bg-gold/10 text-fg' : 'border-transparent hover:border-line-strong hover:bg-ink-3/85'"
                         @click="open = -1"
                       >
-                        <span class="flex items-center gap-1.5 text-[0.92rem]" :class="isCurrent(l.href) ? 'font-medium text-gold-2' : 'text-fg'">
-                          <span v-if="isCurrent(l.href)" class="size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
-                          {{ l.label }}
-                          <PhArrowUpRight v-if="!isCurrent(l.href)" :size="12" class="-translate-x-1 text-gold opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                        <span class="flex items-center justify-between gap-2 text-[0.92rem]" :class="isCurrent(l.href) ? 'font-medium text-gold-2' : 'text-fg group-hover:text-gold-2'">
+                          <span>{{ l.label }}</span>
+                          <PhArrowUpRight :size="13" class="-translate-x-1 text-gold opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
                         </span>
-                        <span v-if="l.note" class="text-[0.8rem] text-dim">{{ l.note }}</span>
+                        <span v-if="l.note" class="mt-0.5 text-[0.78rem] text-dim">{{ l.note }}</span>
                       </NuxtLink>
                     </li>
                   </ul>
@@ -137,11 +137,11 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
-          <a :href="LOGIN" class="hidden min-h-11 items-center px-3 text-[0.9rem] text-mute transition-colors hover:text-fg sm:flex">Login</a>
-          <a v-magnetic="0.25" :href="SIGNUP" class="btn btn-gold hidden !min-h-10 !px-5 text-[0.9rem] sm:inline-flex">Open Account</a>
+          <a :href="LOGIN" class="hidden min-h-10 items-center rounded-full px-3.5 text-[0.9rem] text-mute transition-colors hover:bg-ink-3/70 hover:text-fg sm:flex">Login</a>
+          <a v-magnetic="0.12" :href="SIGNUP" class="btn btn-gold hidden !min-h-10 !px-5 text-[0.9rem] sm:inline-flex">Open Account</a>
           <button
             type="button"
-            class="relative grid size-11 place-items-center rounded-full border border-line-strong bg-ink-2/70 transition-colors active:bg-ink-3 lg:hidden"
+            class="relative grid size-11 place-items-center rounded-full border border-line-strong bg-ink-2/75 transition-colors active:bg-ink-3 lg:hidden"
             :aria-expanded="menu"
             aria-controls="mnav"
             :aria-label="menu ? 'Close menu' : 'Open menu'"
@@ -150,6 +150,9 @@ onBeforeUnmount(() => {
             <span class="burger" :class="{ x: menu }" aria-hidden="true"><i /><i /></span>
           </button>
         </div>
+      </div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden" aria-hidden="true">
+        <div ref="prog" class="prog-bar h-full w-full origin-left" />
       </div>
     </header>
 
@@ -173,7 +176,6 @@ onBeforeUnmount(() => {
               >
                 <div>
                   <span class="display flex items-center gap-2.5 text-[1.85rem]" :class="isCurrent(g.links[0]!.href) ? 'text-gold-2' : 'text-fg'">
-                    <span v-if="isCurrent(g.links[0]!.href)" class="size-2 rounded-full bg-gold" aria-hidden="true" />
                     {{ g.label }}
                   </span>
                   <span v-if="g.links[0]!.note" class="mt-0.5 block text-xs text-dim">{{ g.links[0]!.note }}</span>
@@ -189,7 +191,6 @@ onBeforeUnmount(() => {
                   @click="sub = sub === i ? -1 : i"
                 >
                   <span class="display flex items-center gap-2.5 text-[1.85rem]" :class="hasCurrent(g) ? 'text-gold-2' : 'text-fg'">
-                    <span v-if="hasCurrent(g)" class="size-2 rounded-full bg-gold" aria-hidden="true" />
                     {{ g.label }}
                   </span>
                   <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-gold">
@@ -203,7 +204,7 @@ onBeforeUnmount(() => {
                         :to="l.href"
                         :aria-current="isCurrent(l.href) ? 'page' : undefined"
                         class="flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition-colors active:bg-ink-3"
-                        :class="isCurrent(l.href) ? 'border-gold/30 bg-ink-2 text-gold-2' : 'border-transparent text-fg/90 hover:bg-ink-2'"
+                        :class="isCurrent(l.href) ? 'border-gold/35 bg-gold/10 text-gold-2' : 'border-transparent text-fg/90 hover:bg-ink-2'"
                         @click="menu = false"
                       >
                         <span class="min-w-0">
@@ -235,8 +236,18 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .bar { transition: transform 420ms var(--ease-out-expo), background-color 280ms, border-color 280ms; }
-.bar.solid, .bar.open { background: rgb(10 11 13 / 0.86); backdrop-filter: blur(16px) saturate(1.4); border-color: var(--color-line); }
+.bar.solid, .bar.open {
+  background: rgb(10 11 13 / 0.84);
+  backdrop-filter: blur(18px) saturate(1.45);
+  border-color: var(--color-line);
+}
 .bar.tuck { transform: translateY(-100%); }
+.prog-bar {
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--color-gold), var(--color-gold-2) 65%, var(--color-red));
+  opacity: 0.85;
+  will-change: transform;
+}
 @media (prefers-reduced-transparency: reduce) { .bar.solid, .bar.open { background: var(--color-ink); backdrop-filter: none; } }
 
 .burger { position: relative; width: 18px; height: 10px; }
@@ -249,8 +260,8 @@ onBeforeUnmount(() => {
 .acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms var(--ease-out-quart); }
 .acc.on { grid-template-rows: 1fr; }
 
-.dd-enter-active, .dd-leave-active { transition: opacity 160ms var(--ease-out-quart), transform 200ms var(--ease-out-expo); }
-.dd-enter-from, .dd-leave-to { opacity: 0; transform: translateY(-6px) scale(0.98); }
+.dd-enter-active, .dd-leave-active { transition: opacity 180ms var(--ease-out-quart), transform 220ms var(--ease-out-expo); }
+.dd-enter-from, .dd-leave-to { opacity: 0; transform: translateY(-8px) scale(0.98); }
 .sheet-enter-active, .sheet-leave-active { transition: opacity 220ms var(--ease-out-quart), transform 220ms var(--ease-out-quart); }
 .sheet-enter-from, .sheet-leave-to { opacity: 0; transform: translateY(-10px); }
 </style>

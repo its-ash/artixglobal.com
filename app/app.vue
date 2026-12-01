@@ -45,6 +45,5 @@ useHead({
     </main>
     <SiteFooter />
     <MobileDock />
-    <SiteCursor />
   </div>
 </template>
