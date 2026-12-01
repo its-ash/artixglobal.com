@@ -46,7 +46,7 @@ useHead({
     dateModified: post.modified,
     inLanguage: 'en',
     author: { '@type': 'Person', name: post.author },
-    publisher: { '@id': ORG_ID, '@type': 'Organization', name: SITE_NAME, url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.svg` } },
+    publisher: { '@id': ORG_ID, '@type': 'Organization', name: SITE_NAME, url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: 'https://artixcapital.com/assets/logo.svg' } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     isPartOf: { '@id': `${ORIGIN}/#website` },
     articleSection: post.cats.map(catName),

@@ -3,7 +3,7 @@ defineProps<{ mark?: boolean }>()
 </script>
 
 <template>
-  <img v-if="!mark" src="/logo.svg" width="1120" height="394" alt="Artix Global" decoding="async" class="aspect-[1120/394] w-auto">
+  <img v-if="!mark" src="https://artixcapital.com/assets/logo.svg" width="1120" height="394" alt="Artix Global" decoding="async" class="aspect-[1120/394] w-auto">
   <svg v-else viewBox="830 10 252 326" role="img" aria-label="Artix Global" fill-rule="evenodd">
     <polygon fill="currentColor" points="1074.6,329.8 1037.7,329.8 837.3,15.7 874.3,15.7" />
     <g data-down>

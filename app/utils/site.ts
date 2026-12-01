@@ -24,7 +24,7 @@ export const ORG = {
   name: SITE_NAME,
   legalName: 'Artix Global Trading (Pty) Ltd',
   url: `${ORIGIN}/`,
-  logo: { '@type': 'ImageObject', url: `${ORIGIN}/logo.svg` },
+  logo: { '@type': 'ImageObject', url: 'https://artixcapital.com/assets/logo.svg' },
   image: `${ORIGIN}${OG_IMG.src}`,
   description: SITE_DESC,
   email: EMAIL,
