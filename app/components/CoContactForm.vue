@@ -13,11 +13,27 @@ const FIELDS: Field[] = [
   { k: 'first', name: 'first_name', label: 'First name', type: 'text', auto: 'given-name', max: 80 },
   { k: 'last', name: 'last_name', label: 'Last name', type: 'text', auto: 'family-name', max: 80 },
   { k: 'email', name: 'email', label: 'Email', type: 'email', auto: 'email', max: 254, hint: 'Format: name@example.com' },
-  { k: 'phone', name: 'phone', label: 'Phone', type: 'tel', auto: 'tel', max: 32, hint: 'Include country code, e.g. +27 21 000 0000' },
+  { k: 'phone', name: 'phone', label: 'Phone', type: 'tel', auto: 'tel', max: 24, hint: 'Include country code, e.g. +27 21 000 0000' },
   { k: 'msg', name: 'message', label: 'Message', type: 'textarea', auto: 'off', max: 1500, wide: true }
 ]
-const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const RE_PHONE = /^\+?[\d\s().-]{6,}$/
+const RE_NAME = /^[\p{L}][\p{L}\s'’.-]*$/u
+const RE_EMAIL = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}$/
+const RE_PHONE = /^\+?[\d\s().-]{7,24}$/
+const RE_CONTROL = /[\p{C}]/u
+const RE_MSG_CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
+const RE_REPEAT = /(.)\1{4,}/u
+
+const isValidEmail = (v: string) => {
+  if (v.length > 254 || RE_CONTROL.test(v) || !RE_EMAIL.test(v)) return false
+  const local = v.slice(0, v.indexOf('@'))
+  return local.length <= 64 && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+}
+
+const isValidPhone = (v: string) => {
+  if (!RE_PHONE.test(v)) return false
+  const digits = v.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 && !/^(\d)\1+$/.test(digits)
+}
 
 const runtimeConfig = useRuntimeConfig()
 const endpoint = computed(() => String(runtimeConfig.public.leadsEndpoint || '').trim())
@@ -33,11 +49,21 @@ const doneHeading = useTemplateRef<HTMLHeadingElement>('doneHeading')
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
-const check = ({ k, label }: Field): string => {
+const check = ({ k, label, max }: Field): string => {
   const v = form[k].trim()
   if (!v) return `Enter your ${label.toLowerCase()}.`
-  if (k === 'email' && !RE_EMAIL.test(v)) return 'Enter a valid email address, for example name@example.com.'
-  if (k === 'phone' && !RE_PHONE.test(v)) return 'Enter a valid phone number, for example +27 21 000 0000.'
+  if (v.length > max) return `Use ${max} characters or fewer.`
+  if (k === 'first' || k === 'last') {
+    if (v.length < 2 || RE_CONTROL.test(v) || !RE_NAME.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 2 || RE_REPEAT.test(v)) {
+      return `Enter a valid ${label.toLowerCase()} using letters only.`
+    }
+  }
+  if (k === 'email' && !isValidEmail(v)) return 'Enter a valid email address, for example name@example.com.'
+  if (k === 'phone' && !isValidPhone(v)) return 'Enter a valid phone number (7–15 digits), for example +27 21 000 0000.'
+  if (k === 'msg') {
+    if (v.length < 10) return 'Enter a message of at least 10 characters.'
+    if (RE_MSG_CONTROL.test(v) || (v.match(/\p{L}/gu)?.length ?? 0) < 3) return 'Enter a clear message with valid text.'
+  }
   return ''
 }
 const errs = computed(() => Object.fromEntries(FIELDS.map(f => [f.k, touched[f.k] ? check(f) : ''])) as Record<Key, string>)
@@ -179,15 +205,11 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
 
   <form
     v-else
-    :action="endpoint || undefined"
-    method="POST"
     class="card grid gap-5 p-5 text-left sm:p-6 md:grid-cols-2 md:p-9"
     novalidate
     aria-labelledby="enq-h"
     @submit.prevent="submit"
   >
-    <input type="hidden" name="_form_key" :value="formKey" />
-    <input type="hidden" name="_form_name" :value="FORM_NAME" />
     <h3 id="enq-h" class="display text-3xl sm:text-4xl md:col-span-2">Enquiry Form</h3>
     <p class="-mt-2 text-sm text-mute md:col-span-2">All fields are required. Our team will review your enquiry and reply to your email.</p>
     <div v-for="f in FIELDS" :key="f.k" class="flex flex-col gap-1.5" :class="{ 'md:col-span-2': f.wide }">
